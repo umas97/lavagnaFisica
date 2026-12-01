@@ -4,7 +4,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Must match the Worker name in the Cloudflare dashboard
-  "name": "lavagna-fisica",
+  "name": "lavagna",
   "compatibility_date": "2026-11-15",
   "assets": {
     "directory": "./dist/",
@@ -12,6 +12,6 @@
     "not_found_handling": "single-page-application",
   },
   // Branch previews (Worker Previews): pushes to other branches are published on
-  // <branch>-lavagna-fisica.<account>.workers.dev. No variables or bindings: empty block.
+  // <branch>-lavagna.<account>.workers.dev. No variables or bindings: empty block.
   "previews": {},
 }

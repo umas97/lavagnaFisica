@@ -637,7 +637,7 @@ propone il file. Un link si apre sempre in una **nuova** lavagna (§2.3).
 ### 13.2 Worker di prova
 
 - Un Worker Cloudflare di soli file statici (`wrangler.jsonc` con `assets`, niente `main`), di
-  nome `lavagna-fisica` (indirizzo `lavagna-fisica.<account>.workers.dev`).
+  nome `lavagna` (indirizzo `lavagna.<account>.workers.dev`).
 - **Non indicizzato**: `X-Robots-Tag: noindex, nofollow` in `public/_headers`, `robots.txt` con
   `Disallow: /`. Nessun link dal sito.
 - Header di sicurezza in `_headers`: CSP stretta (`default-src 'self'`, più ciò che serve a

@@ -34,7 +34,7 @@ libevent-2.1-7t64 libavif16 libmanette-0.2-0`).
 
 ## Pubblicazione
 
-Worker Cloudflare di prova `lavagna-fisica`, solo file statici ([wrangler.jsonc](wrangler.jsonc)),
+Worker Cloudflare di prova `lavagna`, solo file statici ([wrangler.jsonc](wrangler.jsonc)),
 non indicizzato. È collegato al repository con Workers Builds: **ogni push sul branch principale
 (`master`) pubblica**, i push sugli altri branch producono anteprime.
 
