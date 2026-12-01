@@ -1,0 +1,6 @@
+/* The site's fonts (SPEC §4: the look must align with the site), served from the bundle (§2.2).
+   Latin subset only: Italian text is covered; missing glyphs (for example superscripts ⁴–⁹ and ⁻)
+   fall back to the next font in the stack. */
+@import '@fontsource/instrument-sans/latin-400.css';
+@import '@fontsource/instrument-sans/latin-600.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';

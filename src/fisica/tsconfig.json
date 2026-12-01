@@ -1,0 +1,10 @@
+{
+  // The physics engine is pure: no DOM types at all, so any use of window/document fails here.
+  // It must run unchanged in Node and in a Web Worker (SPEC §5.2).
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": ["."]
+}

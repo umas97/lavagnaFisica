@@ -1,0 +1,9 @@
+{
+  // Only for editors: the real checks are in `npm run check` (one tsc run per sub-project).
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./src/fisica/tsconfig.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}

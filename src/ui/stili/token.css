@@ -1,0 +1,171 @@
+/* Design tokens (SPEC §4). Names and values come from the teacher's site
+   (mioSito/src/styles/global.css, "Laboratorio moderno"): same variable names, same theme
+   attribute (data-theme="light" | "dark"), so CSS can move between the two projects unchanged
+   and the board looks native once embedded (Phase 7). Keep them in sync with the site.
+
+   - Cold neutral surfaces, hairlines; ONE orange signal colour (burnt in light, glowing in dark).
+   - Instrument Sans for text, IBM Plex Mono for labels and values.
+   - Small, instrument-like radii.
+
+   Board-only tokens (--lavagna-*, --forza-*) are this app's own. Force colours (§8.2) are
+   PROVISIONAL, to be approved at the end of Phase 2: they start from the site's simulations
+   (inclined plane: weight = series 1 orange, normal = series 2 blue, friction = series 4 magenta,
+   acceleration = series 3 green) and every arrow also has a label, friction is dashed and the
+   resultant doubled, so colour is never the only cue. */
+
+:root {
+  color-scheme: light;
+
+  /* --- Surfaces (site) --- */
+  --color-bg: #eef1f5;
+  --color-surface: #fbfcfd;
+  --color-surface-2: #e3e8ee;
+  --color-line: #cdd5df;
+
+  /* --- Text (site) --- */
+  --color-ink: #121821;
+  --color-ink-muted: #4a5666;
+
+  /* --- Signal (site) --- */
+  --color-accent: #ad3907;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #fcece2;
+  --color-focus: #1c58c8;
+  --color-errore: #b3261e;
+
+  /* --- Subject channel and simulation series (site) --- */
+  --color-fisica: #1c58c8;
+  --color-serie-1: #e0570f;
+  --color-serie-2: #1f5fd6;
+  --color-serie-3: #0f8a5f;
+  --color-serie-4: #b0279a;
+  --color-serie-5: #8f6a00;
+  --color-sim-bg: #fbfcfd;
+
+  /* --- Board --- */
+  --lavagna-fondo: var(--color-sim-bg);
+  --lavagna-griglia: #e6eaf0;
+  --lavagna-griglia-forte: #cdd5df;
+  --lavagna-corpo: #f5e1d2;
+  --lavagna-corpo-bordo: #7a3a12;
+  --lavagna-superficie: #d3dae3;
+  --lavagna-superficie-bordo: #4a5666;
+  --lavagna-selezione: var(--color-focus);
+
+  /* --- Forces (provisional, §8.2) --- */
+  --forza-peso: var(--color-serie-1);
+  --forza-normale: var(--color-serie-2);
+  --forza-tensione: var(--color-serie-5);
+  --forza-attrito: var(--color-serie-4);
+  --forza-elastica: #0e7c86;
+  --forza-applicata: #5b3fb0;
+  --forza-gravitazionale: #3b5b7a;
+  --forza-elettrica: #c2185b;
+  --forza-magnetica: #00796b;
+  --forza-reazione: #6d4c41;
+  --forza-risultante: var(--color-ink);
+  --grandezza-velocita: #0b6e99;
+  --grandezza-accelerazione: var(--color-serie-3);
+
+  /* --- Fonts (site) --- */
+  --font-body: 'Instrument Sans', 'Helvetica Neue', Arial, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* --- Type scale (site; the app multiplies it by the interface scale, 100–200 %) --- */
+  --scala-ui: 1;
+  --text-xs: calc(0.75rem * var(--scala-ui));
+  --text-sm: calc(0.875rem * var(--scala-ui));
+  --text-base: calc(1.0625rem * var(--scala-ui));
+  --text-lg: calc(1.25rem * var(--scala-ui));
+  --text-xl: calc(1.5rem * var(--scala-ui));
+  --leading-body: 1.6;
+
+  /* --- Rhythm and shape (site) --- */
+  --spacing: calc(0.25rem * var(--scala-ui));
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --shadow-sm: 0 1px 0 rgb(18 24 33 / 0.04), 0 1px 2px rgb(18 24 33 / 0.06);
+  --shadow-md: 0 1px 0 rgb(18 24 33 / 0.04), 0 12px 32px -14px rgb(18 24 33 / 0.28);
+
+  /* Touch targets ≥ 44 CSS px (§9.4, same as the site) */
+  --bersaglio-min: 44px;
+}
+
+/* Plain CSS has no mixins: the dark tokens are repeated for the two selectors below.
+   Keep them in sync (tests/unit/token.test.ts checks it). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --color-bg: #0f1318;
+    --color-surface: #151a21;
+    --color-surface-2: #1c232c;
+    --color-line: #2b3440;
+    --color-ink: #e5eaf0;
+    --color-ink-muted: #9ba7b5;
+    --color-accent: #ff8b3d;
+    --color-accent-ink: #1b0c02;
+    --color-accent-soft: #3a2416;
+    --color-focus: #7fb2ff;
+    --color-errore: #ff8a80;
+    --color-fisica: #74a9ff;
+    --color-serie-1: #ff8b3d;
+    --color-serie-2: #74a9ff;
+    --color-serie-3: #4fca9b;
+    --color-serie-4: #e384d6;
+    --color-serie-5: #e9c64a;
+    --color-sim-bg: #0c1015;
+    --lavagna-griglia: #171d25;
+    --lavagna-griglia-forte: #26303b;
+    --lavagna-corpo: #4a2f1c;
+    --lavagna-corpo-bordo: #f2a86c;
+    --lavagna-superficie: #2b3440;
+    --lavagna-superficie-bordo: #9ba7b5;
+    --forza-elastica: #4fd1db;
+    --forza-applicata: #b8a4ff;
+    --forza-gravitazionale: #9db7d1;
+    --forza-elettrica: #ff6f9a;
+    --forza-magnetica: #4dd0c1;
+    --forza-reazione: #c8a796;
+    --grandezza-velocita: #5cc8f5;
+    --shadow-sm: 0 1px 0 rgb(0 0 0 / 0.3);
+    --shadow-md: 0 1px 0 rgb(0 0 0 / 0.3), 0 16px 36px -16px rgb(0 0 0 / 0.7);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0f1318;
+  --color-surface: #151a21;
+  --color-surface-2: #1c232c;
+  --color-line: #2b3440;
+  --color-ink: #e5eaf0;
+  --color-ink-muted: #9ba7b5;
+  --color-accent: #ff8b3d;
+  --color-accent-ink: #1b0c02;
+  --color-accent-soft: #3a2416;
+  --color-focus: #7fb2ff;
+  --color-errore: #ff8a80;
+  --color-fisica: #74a9ff;
+  --color-serie-1: #ff8b3d;
+  --color-serie-2: #74a9ff;
+  --color-serie-3: #4fca9b;
+  --color-serie-4: #e384d6;
+  --color-serie-5: #e9c64a;
+  --color-sim-bg: #0c1015;
+  --lavagna-griglia: #171d25;
+  --lavagna-griglia-forte: #26303b;
+  --lavagna-corpo: #4a2f1c;
+  --lavagna-corpo-bordo: #f2a86c;
+  --lavagna-superficie: #2b3440;
+  --lavagna-superficie-bordo: #9ba7b5;
+  --forza-elastica: #4fd1db;
+  --forza-applicata: #b8a4ff;
+  --forza-gravitazionale: #9db7d1;
+  --forza-elettrica: #ff6f9a;
+  --forza-magnetica: #4dd0c1;
+  --forza-reazione: #c8a796;
+  --grandezza-velocita: #5cc8f5;
+  --shadow-sm: 0 1px 0 rgb(0 0 0 / 0.3);
+  --shadow-md: 0 1px 0 rgb(0 0 0 / 0.3), 0 16px 36px -16px rgb(0 0 0 / 0.7);
+}

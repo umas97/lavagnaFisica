@@ -1,0 +1,24 @@
+.contenitore {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The browser must not pan or zoom the page over the board (SPEC §9.4) */
+  touch-action: none;
+}
+
+.segnaposto {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--color-ink-muted);
+  pointer-events: none;
+}

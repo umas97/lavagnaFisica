@@ -1,0 +1,17 @@
+// Cloudflare test Worker (SPEC §13.2): static files only (dist/), no "main", no bindings.
+// Connected to the GitHub repository with Workers Builds: every push to the main branch runs
+// `npm ci && npm run build` and publishes dist/. A push is a publication.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker name in the Cloudflare dashboard
+  "name": "lavagna-fisica",
+  "compatibility_date": "2026-11-15",
+  "assets": {
+    "directory": "./dist/",
+    // Unknown paths fall back to index.html (the app has a single page)
+    "not_found_handling": "single-page-application",
+  },
+  // Branch previews (Worker Previews): pushes to other branches are published on
+  // <branch>-lavagna-fisica.<account>.workers.dev. No variables or bindings: empty block.
+  "previews": {},
+}

@@ -1,0 +1,113 @@
+/* Shared component styles, modelled on the site's components (mioSito global.css: .btn,
+   .btn--primario, .etichetta, .pannello) so the app looks native when embedded.
+   Every target is at least 44 CSS px (SPEC §9.4). */
+
+.pulsante {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--spacing) * 2);
+  min-width: var(--bersaglio-min);
+  min-height: var(--bersaglio-min);
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 4.5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.pulsante:hover {
+  border-color: var(--color-ink-muted);
+  background: var(--color-surface-2);
+}
+
+.pulsante svg {
+  width: 1.05em;
+  height: 1.05em;
+  flex: none;
+}
+
+.primario {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.primario:hover {
+  border-color: color-mix(in oklch, var(--color-accent) 86%, var(--color-ink));
+  background: color-mix(in oklch, var(--color-accent) 86%, var(--color-ink));
+  color: var(--color-accent-ink);
+}
+
+/* Square icon-only button */
+.icona {
+  padding: 0;
+}
+
+/* Pressed state of toggle and tool buttons */
+.pulsante[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+}
+
+/* Instrument label: mono, uppercase, spaced (site .etichetta) */
+.etichetta {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  line-height: 1.4;
+}
+
+/* Measured values: mono with tabular figures, so columns of numbers line up */
+.valore {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Panel with header, the basic layout unit (site .pannello) */
+.pannello {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.pannelloTesta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  min-height: 2.75rem;
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 5);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface-2);
+}
+
+.pannelloTesta h2,
+.pannelloTesta h3 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+.pannelloCorpo {
+  padding: calc(var(--spacing) * 5);
+}
