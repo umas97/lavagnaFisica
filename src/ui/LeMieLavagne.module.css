@@ -1,0 +1,119 @@
+.comandi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  margin-bottom: calc(var(--spacing) * 4);
+}
+
+.cerca {
+  flex: 1 1 12rem;
+  min-height: var(--bersaglio-min);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.vuoto {
+  color: var(--color-ink-muted);
+}
+
+.elenco {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: calc(var(--spacing) * 3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scheda {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.scheda[data-corrente='true'] {
+  border-color: var(--color-accent);
+}
+
+.apri {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(var(--spacing) * 1);
+  padding: 0 0 calc(var(--spacing) * 2);
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.anteprima {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: var(--lavagna-fondo);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.nome {
+  padding: 0 calc(var(--spacing) * 3);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.data {
+  padding: 0 calc(var(--spacing) * 3);
+}
+
+.azioni {
+  display: flex;
+  justify-content: flex-end;
+  gap: calc(var(--spacing) * 1);
+  padding: 0 calc(var(--spacing) * 2) calc(var(--spacing) * 2);
+}
+
+.azioni button {
+  border-color: transparent;
+}
+
+.conferma {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  padding: 0 calc(var(--spacing) * 3) calc(var(--spacing) * 3);
+}
+
+.conferma p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.pericolo {
+  border-color: var(--color-errore);
+  color: var(--color-errore);
+}
+
+.elencoSemplice {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.voceEsempio {
+  width: 100%;
+  justify-content: flex-start;
+  font-weight: 400;
+  text-align: left;
+}

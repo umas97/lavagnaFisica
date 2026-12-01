@@ -1,20 +1,20 @@
 // Phase 0 shell: the app starts under the production CSP, without errors, and the theme works.
 import { expect, test } from '@playwright/test';
-import { raccogliErrori } from './aiuti';
+import { apriImpostazioni, raccogliErrori } from './aiuti';
 
 test('si apre senza errori in console, sotto la CSP di produzione', async ({ page }) => {
   const errori = raccogliErrori(page);
   const risposta = await page.goto('/');
   expect(risposta?.headers()['content-security-policy']).toContain("default-src 'self'");
   await expect(page.getByRole('heading', { name: 'Lavagna di Fisica' })).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Lavagna vuota.' })).toBeVisible();
+  await expect(page.getByTestId('lavagna')).toBeVisible();
   await expect(page.locator('#avviso-browser')).toBeHidden();
   expect(errori).toEqual([]);
 });
 
 test('il canvas non lascia zoomare la pagina e segue la densità dello schermo', async ({ page }) => {
   await page.goto('/');
-  const canvas = page.getByRole('img', { name: 'Lavagna vuota.' });
+  const canvas = page.getByTestId('lavagna');
   await expect(canvas).toHaveCSS('touch-action', 'none');
   const { larghezza, pixel, dpr } = await canvas.evaluate((el: HTMLCanvasElement) => ({
     larghezza: el.getBoundingClientRect().width,
@@ -26,7 +26,7 @@ test('il canvas non lascia zoomare la pagina e segue la densità dello schermo',
 
 test('il tema scelto nelle impostazioni si applica e resta dopo il ricaricamento', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await apriImpostazioni(page);
   const dialogo = page.getByRole('dialog', { name: 'Impostazioni' });
   await expect(dialogo).toBeVisible();
   await expect(dialogo.getByTestId('versione')).toContainText(/Versione \d+\.\d+\.\d+ del \d{4}-\d{2}-\d{2}/);
@@ -42,7 +42,7 @@ test('il tema scelto nelle impostazioni si applica e resta dopo il ricaricamento
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(fondoScuro);
 
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await apriImpostazioni(page);
   await page.getByLabel('Automatico (come il sistema)').check();
   await expect(page.locator('html')).not.toHaveAttribute('data-theme');
 });

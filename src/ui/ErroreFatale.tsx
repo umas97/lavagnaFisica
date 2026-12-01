@@ -1,8 +1,12 @@
 // Fatal React error: never a blank page (SPEC §10.2). Technical details go to the console and to
 // "Copia i dettagli", never raw into the interface (SPEC §15).
-// TODO(Fase 1): add «Scarica la lavagna corrente» from the last autosave, once storage exists.
+// «Scarica la lavagna corrente» downloads the last automatic save, so the work can be rescued even
+// when the interface cannot start.
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { ESTENSIONE, MIME } from '../documento/tipi';
 import { t } from '../i18n';
+import { leggiUltima, leggiVoce } from '../stato/archivio';
+import { nomeFile, scarica } from './fileLocali';
 import stili from './ErroreFatale.module.css';
 import comuni from './comuni.module.css';
 
@@ -42,6 +46,14 @@ export class ErroreFatale extends Component<Props, Stato> {
       .catch(() => undefined);
   };
 
+  private scaricaLavagna = (): void => {
+    void (async () => {
+      const id = await leggiUltima();
+      const voce = id ? await leggiVoce(id) : undefined;
+      if (voce) scarica(new Blob([voce.testo], { type: MIME }), nomeFile(voce.titolo, ESTENSIONE));
+    })().catch((e: unknown) => console.error(e));
+  };
+
   override render(): ReactNode {
     if (!this.state.errore) return this.props.children;
     return (
@@ -55,6 +67,9 @@ export class ErroreFatale extends Component<Props, Stato> {
             onClick={() => location.reload()}
           >
             {t('errore.ricarica')}
+          </button>
+          <button type="button" className={comuni.pulsante} onClick={this.scaricaLavagna}>
+            {t('errore.scarica')}
           </button>
           <button type="button" className={comuni.pulsante} onClick={this.copia}>
             {this.state.copiati ? t('errore.copiati') : t('errore.copiaDettagli')}

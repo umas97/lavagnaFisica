@@ -1,0 +1,208 @@
+/* Toolbar: a vertical strip on the left on desktop, a horizontal one at the bottom on phones
+   (SPEC §10.1). */
+.barra {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 2);
+  border-right: 1px solid var(--color-line);
+  background: var(--color-surface);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.gruppo {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1);
+}
+
+.gruppo + .gruppo {
+  padding-top: calc(var(--spacing) * 2);
+  border-top: 1px solid var(--color-line);
+}
+
+.pulsante {
+  border-color: transparent;
+}
+
+.ancora {
+  position: relative;
+}
+
+.paletta {
+  position: fixed;
+  z-index: 20;
+  left: calc(var(--bersaglio-min) + 24px);
+  top: 64px;
+  width: min(22rem, calc(100vw - 32px));
+  max-height: calc(100dvh - 96px);
+  overflow-y: auto;
+  padding: calc(var(--spacing) * 3);
+  box-shadow: var(--shadow-md);
+}
+
+.paletta h2 {
+  margin: calc(var(--spacing) * 2) 0 calc(var(--spacing) * 1);
+}
+
+.griglia {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.voce {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  min-height: var(--bersaglio-min);
+  padding: calc(var(--spacing) * 2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+.voce:hover {
+  background: var(--color-surface-2);
+}
+
+.voce[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.suggerimento {
+  margin: calc(var(--spacing) * 3) 0 0;
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}
+
+.disegno {
+  width: 40px;
+  height: 28px;
+}
+
+.corpo {
+  fill: var(--lavagna-corpo);
+  stroke: var(--lavagna-corpo-bordo);
+  stroke-width: 1.5;
+}
+
+.pieno {
+  fill: var(--lavagna-corpo-bordo);
+}
+
+.asta {
+  stroke: var(--lavagna-corpo-bordo);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.superficie {
+  fill: var(--lavagna-superficie);
+  stroke: var(--lavagna-superficie-bordo);
+  stroke-width: 1.5;
+}
+
+.linea {
+  fill: none;
+  stroke: var(--lavagna-superficie-bordo);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.molla {
+  fill: none;
+  stroke: var(--forza-elastica);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.astaRigida {
+  stroke: var(--color-ink);
+  stroke-width: 2.5;
+}
+
+.forza {
+  fill: none;
+  stroke: var(--forza-applicata);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.guida {
+  fill: none;
+  stroke: var(--lavagna-superficie-bordo);
+  stroke-width: 3;
+}
+
+/* Pen colour swatches */
+.colore {
+  width: var(--bersaglio-min);
+  height: var(--bersaglio-min);
+  border: 2px solid var(--color-line);
+  border-radius: 50%;
+  background: currentColor;
+  cursor: pointer;
+}
+
+.colore[aria-checked='true'] {
+  border-color: var(--color-surface);
+  outline: 3px solid var(--color-accent);
+  outline-offset: -1px;
+}
+
+.colore[data-colore='testo'] {
+  color: var(--color-ink);
+}
+.colore[data-colore='accento'] {
+  color: var(--color-accent);
+}
+.colore[data-colore='blu'] {
+  color: var(--color-serie-2);
+}
+.colore[data-colore='verde'] {
+  color: var(--color-serie-3);
+}
+.colore[data-colore='rosso'] {
+  color: var(--color-errore);
+}
+
+/* Phone: horizontal strip at the bottom, scrolling sideways (SPEC §10.1) */
+@media (max-width: 640px) {
+  .barra {
+    flex-direction: row;
+    order: 2;
+    border-right: 0;
+    border-top: 1px solid var(--color-line);
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: max(calc(var(--spacing) * 2), env(safe-area-inset-bottom));
+  }
+
+  .gruppo {
+    flex-direction: row;
+  }
+
+  .gruppo + .gruppo {
+    padding-top: 0;
+    padding-left: calc(var(--spacing) * 2);
+    border-top: 0;
+    border-left: 1px solid var(--color-line);
+  }
+
+  .paletta {
+    left: 16px;
+    right: 16px;
+    top: auto;
+    bottom: calc(var(--bersaglio-min) + 32px);
+    width: auto;
+    max-height: 60dvh;
+  }
+}

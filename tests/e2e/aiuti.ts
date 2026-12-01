@@ -9,3 +9,9 @@ export function raccogliErrori(page: Page): string[] {
   page.on('pageerror', (errore) => errori.push(errore.message));
   return errori;
 }
+
+/** Opens the settings from the menu of the top bar. */
+export async function apriImpostazioni(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('button', { name: 'Impostazioni' }).click();
+}

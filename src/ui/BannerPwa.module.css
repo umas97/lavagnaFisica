@@ -15,3 +15,17 @@
   background: var(--color-surface);
   box-shadow: var(--shadow-md);
 }
+
+/* Messages above the PWA banner position, so the two never overlap */
+.avviso {
+  z-index: 40;
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 72px);
+}
+
+.avviso[data-tipo='errore'] {
+  border-color: var(--color-errore);
+}
+
+.titolo {
+  display: block;
+}

@@ -1,0 +1,28 @@
+/* Site-style panel (.pannello) as a modal: header strip on surface-2, mono uppercase title. */
+.dialogo {
+  width: min(32rem, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-md);
+}
+
+.dialogo[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.largo {
+  width: min(56rem, calc(100vw - 32px));
+}
+
+.dialogo::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+
+.corpo {
+  overflow-y: auto;
+}

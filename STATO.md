@@ -8,8 +8,8 @@ Diario della Lavagna di Fisica: fasi, decisioni, test, misure. La specifica è
 | Fase                      | Stato                   | Note                              |
 | ------------------------- | ----------------------- | --------------------------------- |
 | 0 — Impalcatura           | **chiusa** (2026-12-01) | collaudo dell'insegnante superato |
-| 1 — Lavagna infinita      | **in corso**            |                                   |
-| 2 — Solutore esatto       | da fare                 |                                   |
+| 1 — Lavagna infinita      | **da collaudare**       | controlli e test verdi, misure ok |
+| 2 — Solutore esatto       | **da collaudare**       | test verdi; colori approvati      |
 | 3 — Simulazione nel tempo | da fare                 |                                   |
 | 4 — Corpo rigido          | da fare                 |                                   |
 | 5 — Esercizi              | da fare                 |                                   |
@@ -38,6 +38,83 @@ Diario della Lavagna di Fisica: fasi, decisioni, test, misure. La specifica è
   `Referrer-Policy: no-referrer`), `robots.txt` con `Disallow: /`.
 
 - Font del sito (Instrument Sans, IBM Plex Mono) dal bundle.
+
+### Fase 1 — cosa c'è
+
+- **Documento** (`src/documento/`): schema Valibot di tutta la scena verificato dal compilatore
+  contro i tipi, file `.lavagna`, migrazioni (catena pronta, oggi nessuna versione precedente),
+  link `#s=` compressi, errori strutturati tradotti dall'interfaccia. Mai un'eccezione su input
+  sbagliati.
+- **Cronologia** (`src/stato/cronologia.ts`): annulla/ripeti con le patch di Immer, 500 passi, un
+  gesto (trascinamento, rotazione, maniglia) è un passo solo; Esc durante il gesto lo annulla.
+- **Lavagna** (`src/lavagna/`): camera in doppia precisione (da 0,1 mm a 10¹³ m di larghezza),
+  griglia adattiva 1-2-5 con barra di scala, disegno solo quando qualcosa cambia, nitida con
+  qualunque `devicePixelRatio`, colori dai token (segue il tema). Oggetti disegnati: punto, blocco,
+  disco, asta, suolo, piano inclinato, parete, superficie libera, guida circolare, freccia, testo,
+  tratto a mano.
+- **Strumenti**: selezione (clic, Maiusc, rettangolo, «seleziona più» per il touch), mano, penna
+  (5 colori dai token), testo (scritto sulla lavagna, si corregge toccandolo di nuovo), tavolozza
+  degli oggetti. Maniglie: rotazione dei corpi; angolo del blocco, raggio, estremo dell'asta, cima
+  del piano (lunghezza, angolo e verso insieme), cima della parete, estremi di superfici e frecce.
+  Aggancio alla griglia (e scatti di 5°/15° ruotando), Alt lo sospende.
+- **Gesti** (Pointer Events): rotellina = zoom sul cursore, tasto centrale o Spazio = pan; un dito
+  sullo sfondo = pan, tenuto fermo = rettangolo; due dita = pan + zoom; un dito su un oggetto =
+  sposta, tenuto fermo = menu contestuale; con la penna attiva le dita fanno pan.
+- **Menu contestuale** (clic destro o pressione lunga), ispettore con i parametri modificabili e
+  le azioni (duplica, elimina, davanti/dietro), scorciatoie da tastiera del §9.4 con l'elenco «?».
+- **Salvataggio automatico** in IndexedDB entro 0,5 s, anche alla chiusura della pagina e prima
+  dell'aggiornamento della PWA; all'avvio si riapre l'ultima lavagna; `navigator.storage.persist()`.
+- **Le mie lavagne**: anteprima, data, cerca, apri, duplica, elimina con conferma, importa.
+- **File**: apri, salva, salva con nome (File System Access API dove c'è, altrimenti scaricamento
+  e `<input type=file>`), `file_handlers` collegato alla `launchQueue`, esportazione PNG della vista.
+- **Link**: «Condividi con un link» (avviso oltre 8000 caratteri); aprire un link crea sempre una
+  lavagna nuova e toglie la scena dall'indirizzo.
+- **Modalità presentazione**: interfaccia al 150 %, linee ed etichette ×1,5, barra superiore e
+  ispettore nascosti, barra degli strumenti visibile, uscita sempre visibile (o Esc).
+- **Errore fatale**: ora anche «Scarica la lavagna corrente» (dall'ultimo salvataggio).
+- **Accessibilità**: descrizione testuale della scena per i lettori di schermo, `<h1>` della pagina,
+  etichette su tutti i pulsanti a icona, bersagli ≥ 44 px.
+
+### Fase 1 — non fatto (proposto per dopo)
+
+- **Aggancio alle superfici** (§9.3: il blocco lasciato vicino al piano vi si appoggia allineato):
+  ha senso insieme al contatto della Fase 2, che sa già dov'è la superficie e com'è orientata.
+- **KaTeX nei testi** (`$…$`): il testo si salva già com'è; il rendering arriva con KaTeX,
+  caricato solo quando serve.
+- **Esportazione SVG** (§12.3) e **allinea** nella selezione multipla (§9.3).
+- Poligono convesso nella tavolozza (il modello e il file lo supportano già).
+
+### Fase 2 — cosa c'è
+
+- **Modello**: funi ideali (unilaterali, con percorso sulle carrucole), carrucole fisse o portate
+  da un corpo, molle, aste rigide senza massa, forze applicate, coefficienti d'attrito per coppia;
+  il piano inclinato può essere un cuneo mobile. Lo schema del file li valida, riferimenti compresi.
+- **Motore** (`src/fisica/`, puro): geometria di funi e agganci (`geometria/`), contatti
+  (`collisioni/contatti.ts`, provvisorio: vedi decisione 25), assemblaggio delle equazioni
+  (`sistema/assembla.ts`), solutore istantaneo (`solutore/`): complementarità per contatti e funi,
+  attrito di Coulomb aderente/scivolante, soluzione di norma minima con rilevamento delle reazioni
+  indeterminate (SVD), verifica finale di ogni condizione. `risolvi()` dà la `Soluzione` con
+  l'esattezza di ogni forza.
+- **Lavagna**: frecce delle forze in scala con simboli e pedici (P, N, T, f_s, f_d, F_el, F),
+  attrito tratteggiato, risultante doppia (a richiesta), accelerazioni, legenda «1 quadretto = …»;
+  funi, carrucole, molle e aste disegnate; strumenti per collegare (si trascina da un corpo
+  all'altro, la fune prende le carrucole che tocca); **aggancio alle superfici** (un corpo lasciato
+  vicino, o dentro, una superficie vi si appoggia e un blocco si allinea al piano), con la guida
+  evidenziata durante il trascinamento.
+- **Pannelli**: nell'ispettore le grandezze calcolate (forze con valore, direzione ed esattezza,
+  ΣF = m·a, accelerazione), il diagramma di corpo libero, le equazioni per componenti con i numeri
+  (KaTeX, caricato solo quando serve), assi orizzontali o lungo il piano; la tensione di funi e
+  aste; l'attrito tra due oggetti selezionati. Sulla lavagna lo stato del sistema e gli avvisi
+  (iperstatico, fune allentata o troppo corta, compenetrazione, scena non risolvibile).
+- **Esempi**: 12 scene in `esempi/` generate dagli stessi costruttori dei test (`SCRIVI_ESEMPI=1`),
+  nel menu «Esempi».
+
+### Fase 2 — non fatto
+
+- Assi come oggetto sulla lavagna (§6.6): ora gli assi inclinati si scelgono nel diagramma.
+- Punti di contatto veri nelle frecce: fino alla Fase 4 tutte le forze partono dal baricentro, e
+  sulla trave a tre appoggi le tre normali si sovrappongono (hanno «?» perché indeterminate).
+- Colori delle forze nel tema scuro e sul proiettore: da provare con l'insegnante (§8.2, §22).
 
 ### Fase 0 — collaudo con l'insegnante (SPEC §23)
 
@@ -93,6 +170,62 @@ Numerate; quelle della specifica (§4, «Decisioni prese») non si ripetono qui.
 15. **Id brevi e progressivi** («o1», «o2»…, contatore nella scena) invece degli UUID: tengono
     piccoli i link (§12.4); incollando da un'altra lavagna gli id si rinumerano.
 
+16. **Contenuto del link**: tutto il documento tranne le date di creazione e modifica (all'apertura
+    valgono «adesso»); la `vista` resta, così l'esercizio si apre inquadrato come l'ha lasciato
+    l'autore. I numeri non si arrotondano mai. La decompressione è limitata a 8 MB.
+17. **File di una versione futura**: si valida con lo schema attuale scartando le chiavi sconosciute;
+    se passa si apre in sola lettura (con avviso) e conserva il suo numero di versione.
+18. **Regole dello schema** oltre ai tipi: id unici e minori di `prossimoId`, estremi di un segmento
+    distinti, poligono con almeno 3 vertici, `g` ≥ 0, masse e dimensioni > 0, 0 < θ < 90° per il
+    piano inclinato; la massa c'è solo per il cuneo mobile (decisione 38).
+19. **Archivio**: IndexedDB scritto a mano (nessuna dipendenza). Ogni lavagna è salvata come il
+    testo di un file `.lavagna`, quindi riaprirla passa dalla stessa validazione e dalle stesse
+    migrazioni dei file. L'anteprima PNG è salvata come byte e non come `Blob`: WebKit rifiuta i
+    `Blob` in IndexedDB in certi contesti (navigazione privata), e se anche i byte non passano la
+    lavagna si salva senza anteprima. Una lavagna nuova mai toccata non finisce nell'elenco.
+20. **Vista** salvata come centro + larghezza visibile in metri (non dipende dallo schermo). Quando
+    la lavagna cambia dimensione (finestra, ispettore che si apre) restano ferme la scala e
+    l'angolo in alto a sinistra: niente si sposta né cambia grandezza.
+21. **Selezione, strumento, aggancio** sono stato dell'interfaccia: non si annullano e non vanno nel
+    file.
+22. **Impostazioni nel menu** della barra superiore, con le altre voci (lavagne, file, link,
+    presentazione, scorciatoie).
+23. **Ispettore sul telefono**: una striscia tra lavagna e barra degli strumenti, alta
+    max(160 px, 25 % dello schermo) all'inizio e scorrevole, così la lavagna resta intorno al 60 %;
+    l'altezza si cambia trascinando il bordo (decisione 39).
+24. **Misure separate dai test**: `npm run misure` (Chromium, un solo worker); in parallelo con
+    gli altri test la macchina è carica e i numeri non valgono. Il canvas espone `data-scala`,
+    `data-centro` e `data-frame-ms` per i test.
+
+25. **Collisioni: codice nostro** (SAT), come raccomanda lo studio `docs/collisioni.md`
+    (nessuna libreria soddisfa i criteri del §7.7; Planck.js, l'unica completa, pesa 46 KB e mette
+    una «pelle» di 1 cm attorno ai poligoni). **Confermato** (decisione 35); sta tutto dietro
+    `src/fisica/collisioni/`.
+26. **Solutore**: ricerca dell'insieme attivo (prima tutte le correzioni insieme, poi una alla
+    volta, poi tutte le combinazioni fino a 16 384), sui gruppi di corpi indipendenti separati.
+    Una risposta si accetta solo se rispetta ogni condizione (λ ≥ 0, |f| ≤ μs N, accelerazioni
+    compatibili, residuo < 1e-9); altrimenti tutto è `non_valida` con l'avviso.
+27. **Fase 2 solo traslazioni**: i corpi hanno (x, y); collegamenti e forze agiscono nel
+    baricentro. Un contatto per coppia di oggetti (con più punti la trave su due appoggi
+    risulterebbe iperstatica a torto).
+28. **Tolleranze**: contatto se la distanza è ≤ 1e-7 volte la dimensione dei corpi; zero sotto
+    1e-12 della scala; residuo 1e-9. Il punto materiale tocca con il suo raggio disegnato.
+29. **Funi e aste rigide tese mentre si costruisce** (`src/stato/tendi.ts`): la loro lunghezza
+    segue la geometria; la simulazione (Fase 3) partirà da quella.
+30. **Attrito tra due corpi**: liscio, se non è impostato per la coppia (ispettore con due oggetti
+    selezionati). Corpo–superficie: il materiale della superficie, sovrascrivibile.
+31. **Arrotondamento senza rumore binario**: prima a 15 cifre, poi a quelle richieste:
+    9,81·sin 30° si legge 4,91 m/s² come sulla carta (4,905), non 4,90.
+32. **Assi lungo il piano**: x′ verso il basso lungo il piano (l'autore può girarlo, decisione 40),
+    y′ lungo la normale uscente.
+    Termini delle equazioni con l'angolo acuto rispetto all'asse (cos fino a 45°, poi sin del
+    complementare): «P sin 30°».
+33. **KaTeX 0.19.1** in un blocco a parte, caricato alla prima formula (78 KB gzip + CSS 8 KB).
+34. **Livello di dettaglio delle frecce**: si disegnano solo quelle sullo schermo, raggruppate per
+    colore in pochi tracciati; le etichette solo se le frecce in vista sono al più 120 e lunghe
+    almeno 14 px. Le misure di pan sono due: frecce spente (criterio della Fase 1) e con le forze
+    (§17, sandbox ≥ 30 fps).
+
 ## Test
 
 | Test                                             | Dove                                                                                                                        | Stato |
@@ -101,19 +234,84 @@ Numerate; quelle della specifica (§4, «Decisioni prese») non si ripetono qui.
 | 35 — lettura dei valori digitati                 | `tests/unit/leggi.test.ts`                                                                                                  | ✅    |
 | 30 — confine di `src/fisica/`                    | `tests/unit/confine-fisica.test.ts`                                                                                         | ✅    |
 | 41 — offline dopo la prima visita (pagina vuota) | `tests/e2e/pwa.spec.ts`                                                                                                     | ✅    |
+| 31 — file ↔ scena senza perdite, migrazioni      | `tests/unit/documento-file.test.ts`                                                                                         | ✅    |
+| 32 — link andata e ritorno, 20 oggetti < 2000    | `tests/unit/documento-link.test.ts` (1430 caratteri; l'esercizio arriva con la Fase 5)                                      | ✅    |
+| 33 — file non valido o futuro                    | `tests/unit/documento-file.test.ts`                                                                                         | ✅    |
+| 37 — annulla/ripeti                              | `tests/unit/cronologia.test.ts`                                                                                             | ✅    |
+| 40 — salvataggio automatico                      | `tests/e2e/lavagna.spec.ts`                                                                                                 | ✅    |
+| 43 — gesti touch (pan, pinch, trascinamento)     | `tests/e2e/lavagna.spec.ts`                                                                                                 | ✅    |
+| 18.1.1–9, 14, 15, 24 — casi del libro            | `tests/unit/fisica/casi-libro.test.ts` (tolleranza relativa 1e-9)                                                           | ✅    |
+| 29 — residuo; vincoli incompatibili              | `tests/unit/fisica/casi-libro.test.ts`                                                                                      | ✅    |
+| 38 — piano inclinato e blocco nell'ispettore     | `tests/e2e/fisica.spec.ts`                                                                                                  | ✅    |
+| 45 — ogni esempio si apre senza errori           | `tests/e2e/fisica.spec.ts` (anticipato dalla Fase 3)                                                                        | ✅    |
+| 31 — file della versione 1 (cuneo, piano fisso)  | `tests/unit/documento-file.test.ts`, `tests/fixtures/v1-*.lavagna`                                                          | ✅    |
+| decisioni 36–42                                  | `equazioni`, `documento-file`, `oggetti-lavagna`, `altezza-ispettore` (unit); `lavagna.spec`, `fisica.spec` (e2e)           | ✅    |
+| altri della Fase 2                               | esempi aggiornati e risolti, etichette, equazioni, formattazione con esattezza                                              | ✅    |
+| altri della Fase 1                               | camera e griglia, oggetti e maniglie (unit); tavolozza e ispettore, link, le mie lavagne, menu contestuale, testo (e2e)     | ✅    |
 | altri della Fase 0                               | token dei temi, header, i18n, esattezza; avvio senza errori sotto la CSP, tema, avviso per i vecchi browser, manifest, font | ✅    |
 
 ## Misure
 
 Macchina: PC di sviluppo del §3.1.
 
-| Data       | Misura                        | Valore                                                               |
-| ---------- | ----------------------------- | -------------------------------------------------------------------- |
-| 2026-12-01 | Bundle iniziale JS+CSS (gzip) | 75,6 KB (JS 71,3 + CSS 2,1 + workbox-window 2,2) su 350 KB di budget |
-| 2026-12-01 | Precache del service worker   | 16 file, 263 KiB                                                     |
-| 2026-12-01 | Con i font                    | JS+CSS 76 KB gzip (+0,2 KB); woff2 49 KB; precache 19 file, 312 KiB  |
+| Data       | Misura                         | Valore                                                               |
+| ---------- | ------------------------------ | -------------------------------------------------------------------- |
+| 2026-12-01 | Bundle iniziale JS+CSS (gzip)  | 75,6 KB (JS 71,3 + CSS 2,1 + workbox-window 2,2) su 350 KB di budget |
+| 2026-12-01 | Precache del service worker    | 16 file, 263 KiB                                                     |
+| 2026-12-01 | Con i font                     | JS+CSS 76 KB gzip (+0,2 KB); woff2 49 KB; precache 19 file, 312 KiB  |
+| 2026-12-01 | Fase 1: bundle iniziale        | JS 108 KB + CSS 4,8 KB gzip (+ workbox-window 2,2) su 350 KB         |
+| 2026-12-01 | Fase 1: precache               | 19 file, 438 KiB                                                     |
+| 2026-12-01 | Pan con 200 oggetti in vista   | 58–59 fps (Chromium, 1920×1080); disegno 1,4 ms mediana, 2–4 ms p99  |
+| 2026-12-01 | Link di 20 oggetti             | 1430 caratteri (requisito: < 2000)                                   |
+| 2026-12-01 | Test (Fase 1)                  | 104 unitari; 60 e2e (20 × Chromium, Firefox, WebKit) + 1 misura      |
+| 2026-12-01 | Solutore, 20 corpi (§17)       | 0,54 ms mediana, 1,5 ms p99 (`npm run misure`; limiti 1 e 3 ms)      |
+| 2026-12-01 | Fase 2: bundle iniziale        | JS 129 KB + CSS 5,2 KB gzip; KaTeX a parte 78 + 8 KB                 |
+| 2026-12-01 | Pan 200 oggetti, frecce spente | 54–57 fps (Fase 1: 58–59); disegno 1,5 ms mediana, 2–3 ms p99        |
+| 2026-12-01 | Pan 200 oggetti con le forze   | 45–47 fps (§17 sandbox: ≥ 30); disegno 4 ms mediana, 8–10 ms p99     |
+| 2026-12-01 | Test (Fase 2)                  | 141 unitari; 66 e2e (22 × Chromium, Firefox, WebKit) + 3 misure      |
+| 2026-12-01 | Test (domande chiuse)          | 155 unitari; 78 e2e (26 × Chromium, Firefox, WebKit) + 3 misure      |
+
+35. **Domande della Fase 1 e 2 chiuse** con l'insegnante (2026-12-01):
+    - **Valori predefiniti** degli oggetti e dei collegamenti confermati (`src/stato/nuoviOggetti.ts`),
+      tutti modificabili dall'ispettore. Superfici lisce di default.
+    - **Nomi** confermati: corpi A, B, C…; superfici «Suolo 1», «Piano 1», «Parete 1»,
+      «Superficie 1», «Guida 1».
+    - **Collisioni**: codice nostro (SAT) confermato; la decisione 25 non è più provvisoria.
+    - **Colori delle forze** in `token.css` approvati nei due temi (§8.2).
+    - **Attrito tra due corpi** liscio se non impostato (decisione 30 confermata).
+    - **Punto materiale**: tocca con il raggio disegnato (decisione 28 confermata).
+    - **Fluidità**: i numeri misurati (45–47 fps con le forze, minimo 30) bastano; nessuna prova
+      in classe richiesta.
+36. **Aggancio alla griglia acceso** all'avvio (Alt lo sospende).
+37. **Vista iniziale più stretta sul telefono**: 4 m di larghezza visibile sotto i 600 px, 10 m
+    altrove (un blocco nuovo viene circa 60 px invece di 25).
+38. **Massa del piano inclinato solo per il cuneo mobile**: il piano fisso non ha massa nel file;
+    quando diventa mobile prende 5 kg. Cambia lo schema (decisione 18), con la sua migrazione.
+39. **Ispettore sul telefono ridimensionabile**: si trascina il bordo; l'altezza scelta si ricorda
+    (preferenza dell'interfaccia, non nel file). Parte da max(160 px, 25 %) come nella decisione 23.
+40. **Assi lungo il piano scelti per esercizio**: x′ verso il basso di default (decisione 32),
+    l'autore può girarlo verso l'alto. È un dato del documento.
+41. **Termini delle equazioni con i positivi per primi**: «N − P cos θ = 0», non più nell'ordine
+    delle forze.
+42. **Pedice del cuneo mobile**: una lettera come i corpi («N_AB»), mostrata anche sul disegno.
+
+43. **Schema versione 2** (decisioni 38, 40, 42): il piano inclinato ha `cuneo: { massa, lettera }`
+    oppure `null` al posto di `mobile` + `massa`; la scena ha `parametri.assiPiano` (`'giu'` o
+    `'su'`). La migrazione 1 → 2 toglie la massa ai piani fissi, dà al cuneo mobile la prima
+    lettera non usata da un corpo e mette gli assi verso il basso. I file della versione 1 sono in
+    `tests/fixtures/`; gli esempi sono rigenerati nella versione 2.
+44. **Decisioni 36–42 nel codice** (2026-12-01):
+    - aggancio: `agganciaGriglia: true` in `src/stato/interfaccia.ts`;
+    - vista: `larghezzaIniziale()` in `src/documento/file.ts` (4 m sotto i 600 px);
+    - ispettore: la maniglia in cima alla striscia (`src/ui/altezzaIspettore.ts`), trascinabile o
+      con le frecce, tra 120 px e il 70 % dello schermo; l'altezza sta in `localStorage`, come il
+      tema;
+    - assi: scelta «Verso di x′» sotto il diagramma di corpo libero, si annulla come ogni modifica;
+    - termini: in `equazione()` i positivi vanno per primi, a parità di segno resta l'ordine delle
+      forze;
+    - cuneo: campo «Lettera (nei pedici)» nell'ispettore, lettera scritta nel baricentro del cuneo;
+      un corpo nuovo non prende una lettera già usata da un cuneo.
 
 ## Domande aperte per l'insegnante
 
-- **Colori delle forze**: quelli in `token.css` sono provvisori (palette Okabe–Ito); si provano
-  e si approvano alla fine della Fase 2 (§8.2).
+Nessuna per le Fasi 0–2.

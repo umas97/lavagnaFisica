@@ -17,6 +17,7 @@ La specifica è in [docs/SPEC.md](docs/SPEC.md), lo stato dello sviluppo in [STA
 | `npm run build`   | `check` + `lint` + build in `dist/`; fallisce se falliscono tipi o lint          |
 | `npm run preview` | serve `dist/` con gli header di `public/_headers` (CSP compresa)                 |
 | `npm run e2e`     | build e test end-to-end (Playwright: Chromium, Firefox, WebKit)                  |
+| `npm run misure`  | misure del §17: solutore (Vitest) e pan con 200 oggetti (Chromium), da sole      |
 | `npm run format`  | Prettier su tutto il progetto                                                    |
 
 Percorso base alla build: `BASE=/laboratorio/lavagna/ npm run build` (default `/`).
@@ -46,9 +47,12 @@ Ogni dipendenza di runtime va motivata qui (SPEC §4). Pesi misurati sul bundle 
 | `react`, `react-dom`                                       | pannelli dell'interfaccia (la lavagna è un canvas nostro)                                   | ~69 KB                       | MIT     |
 | `workbox-window`                                           | registrazione del service worker e banner di aggiornamento                                  | 2,2 KB                       | MIT     |
 | `@fontsource/instrument-sans`, `@fontsource/ibm-plex-mono` | i font del sito, serviti dal bundle (solo latino: Instrument Sans 400 e 600, Plex Mono 400) | 49 KB di woff2, fuori dal JS | OFL-1.1 |
+| `zustand`                                                  | stato dell'interfaccia e del documento aperto                                               | 0,4 KB                       | MIT     |
+| `immer`                                                    | modifiche al documento e patch per annulla/ripeti                                           | 5,6 KB                       | MIT     |
+| `valibot`                                                  | validazione dei file e dei link (schema compreso)                                           | 3,3 KB                       | MIT     |
+| `katex`                                                    | equazioni con i numeri nei pannelli, caricato alla prima formula (non nel bundle iniziale)  | 78 KB + CSS 8 KB, a parte    | MIT     |
 
-Le prossime, già previste dalla specifica, arrivano con le fasi che le usano: Zustand e Immer
-(Fase 1), KaTeX e uPlot (caricati solo quando servono).
+uPlot arriverà con la Fase 3 (grafici), anch'esso caricato solo quando serve.
 
 I font sono file a parte (woff2) che la licenza OFL permette di distribuire insieme a software GPL;
 il browser li scarica una volta e il service worker li tiene in cache.

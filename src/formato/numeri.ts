@@ -29,10 +29,13 @@ export function cifreValide(cifre: number): number {
   return Math.min(CIFRE_MAX, Math.max(CIFRE_MIN, Math.round(cifre)));
 }
 
-/** Rounds to `cifre` significant digits. */
+/**
+ * Rounds to `cifre` significant digits. Binary noise is absorbed first (15 digits): 9,81 · sin 30°
+ * is 4,9049999… in doubles but 4,905 on paper, and must show as 4,91 like on the student's paper.
+ */
 export function arrotonda(valore: number, cifre: number): number {
   if (valore === 0 || !Number.isFinite(valore)) return valore;
-  return Number(valore.toPrecision(cifre));
+  return Number(Number(valore.toPrecision(15)).toPrecision(cifre));
 }
 
 /** Decimal exponent of |valore| (floor of log10), exact on powers of ten. */
@@ -62,7 +65,9 @@ export function formattaFisso(valore: number, cifre: number): string {
 
 /** "1,50·10¹¹" with `cifre` significant digits in the mantissa. */
 export function formattaScientifico(valore: number, cifre: number): string {
-  const [mantissa = '0', exp = '0'] = valore.toExponential(cifre - 1).split('e');
+  const [mantissa = '0', exp = '0'] = Number(valore.toPrecision(15))
+    .toExponential(cifre - 1)
+    .split('e');
   const segno = mantissa.startsWith('-') ? MENO : '';
   const apice = String(Number(exp))
     .split('')

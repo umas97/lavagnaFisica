@@ -6,6 +6,8 @@ const port = 4317;
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  // Measurements (SPEC §17) need a quiet machine: only `npm run misure` runs them, alone
+  testIgnore: process.env.MISURE ? [] : ['**/prestazioni.spec.ts'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? 'github' : 'list',

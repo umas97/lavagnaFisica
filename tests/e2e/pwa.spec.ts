@@ -17,7 +17,7 @@ test('test 41: dopo la prima visita si apre offline', async ({ page, context }) 
   const errori = raccogliErrori(page);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Lavagna di Fisica' })).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Lavagna vuota.' })).toBeVisible();
+  await expect(page.getByTestId('lavagna')).toBeVisible();
   expect(errori).toEqual([]);
 });
 

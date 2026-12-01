@@ -1,0 +1,244 @@
+/* Inspector: a site-style panel (.pannello) on the right; on phones a strip above the toolbar. */
+.ispettore {
+  display: flex;
+  flex-direction: column;
+  width: calc(18rem * var(--scala-ui));
+  max-width: 40vw;
+  border-left: 1px solid var(--color-line);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.chiudi {
+  margin: calc(var(--spacing) * -2) calc(var(--spacing) * -3) calc(var(--spacing) * -2) 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+.corpo {
+  flex: 1;
+  overflow-y: auto;
+  padding: calc(var(--spacing) * 4);
+}
+
+.parametri {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1);
+  min-width: 0;
+}
+
+.etichettaCampo {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  color: var(--color-ink-muted);
+}
+
+.input {
+  width: 100%;
+  min-height: var(--bersaglio-min);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+textarea.input {
+  font-family: var(--font-body);
+  resize: vertical;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--color-errore);
+  outline-color: var(--color-errore);
+}
+
+.errore {
+  margin: 0;
+  color: var(--color-errore);
+  font-size: var(--text-xs);
+}
+
+.coppia {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--spacing) * 2);
+}
+
+.spunta {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  min-height: var(--bersaglio-min);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.spunta input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.nota {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: var(--text-xs);
+}
+
+.azioni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  margin-top: calc(var(--spacing) * 5);
+  padding-top: calc(var(--spacing) * 4);
+  border-top: 1px solid var(--color-line);
+}
+
+.azioni button {
+  flex: 1 1 auto;
+}
+
+/* Drag handle of the phone strip: a wide, easy target with a short bar in the middle */
+.maniglia {
+  display: none;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  height: 20px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.maniglia::before {
+  content: '';
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-line);
+}
+
+.maniglia:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+@media (max-width: 640px) {
+  /* between the board and the toolbar, never over the toolbar: a quarter of the screen to start,
+     so the board keeps about 60 % of a phone held upright (SPEC §10.2) */
+  .ispettore {
+    order: 1;
+    width: auto;
+    max-width: none;
+    /* the user can drag the top edge (decision 39); --altezza-ispettore is the chosen height */
+    height: var(--altezza-ispettore, max(160px, 25dvh));
+    border-left: 0;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .maniglia {
+    display: flex;
+  }
+}
+
+/* Computed quantities (SPEC §8.4) */
+.grandezze {
+  margin-top: calc(var(--spacing) * 5);
+  padding-top: calc(var(--spacing) * 4);
+  border-top: 1px solid var(--color-line);
+}
+
+.grandezze h3 {
+  margin: 0 0 calc(var(--spacing) * 2);
+}
+
+.statoCorpo {
+  margin: 0 0 calc(var(--spacing) * 2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.tabella {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.tabella th,
+.tabella td {
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 1);
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  font-weight: 400;
+}
+
+.tabella td {
+  text-align: right;
+}
+
+.tabella tr[data-esattezza='indeterminata'] td,
+.tabella tr[data-esattezza='non_valida'] td {
+  color: var(--color-ink-muted);
+  font-style: italic;
+}
+
+.somma th,
+.somma td {
+  border-top: 2px solid var(--color-line);
+}
+
+.direzione {
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+
+.simbolo {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+}
+
+.simbolo sub {
+  font-size: 0.7em;
+  font-style: normal;
+}
+
+.diagramma {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto calc(var(--spacing) * 2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+
+.equazione {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1);
+  margin-bottom: calc(var(--spacing) * 3);
+  overflow-x: auto;
+  font-size: var(--text-sm);
+}
+
+.formula {
+  white-space: nowrap;
+}
+
+.formulaSorgente {
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}

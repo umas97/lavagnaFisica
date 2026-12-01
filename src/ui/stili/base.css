@@ -59,3 +59,10 @@ textarea {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Presentation mode (SPEC §10.1): the whole interface at 150 %. The board draws thicker lines
+   and larger labels by itself (Lavagna.ts reads the same switch). */
+:root.presentazione {
+  --scala-ui: 1.5;
+  --bersaglio-min: 56px;
+}

@@ -1,0 +1,80 @@
+{
+  "formato": "lavagna-fisica",
+  "versione": 2,
+  "metadati": {
+    "titolo": "Piano inclinato liscio",
+    "creato": "2026-12-01T12:00:00.000Z",
+    "modificato": "2026-12-01T12:00:00.000Z"
+  },
+  "scena": {
+    "oggetti": [
+      {
+        "tipo": "suolo",
+        "id": "o1",
+        "nome": "Suolo 1",
+        "materiale": {
+          "muStatico": 0,
+          "muDinamico": 0,
+          "liscia": true
+        },
+        "quota": 0
+      },
+      {
+        "tipo": "piano_inclinato",
+        "id": "o2",
+        "nome": "Piano 1",
+        "materiale": {
+          "muStatico": 0,
+          "muDinamico": 0,
+          "liscia": true
+        },
+        "posizione": {
+          "x": 0,
+          "y": 0
+        },
+        "angolo": 0.5235987755982988,
+        "lunghezza": 3,
+        "verso": "destra",
+        "cuneo": null
+      },
+      {
+        "id": "o3",
+        "nome": "A",
+        "massa": 2,
+        "carica": 0,
+        "fisso": false,
+        "rotazioneBloccata": true,
+        "inerziaManuale": null,
+        "posizione": {
+          "x": 1.6820508075688774,
+          "y": 1.0866025403784438
+        },
+        "angolo": 0.5235987755982988,
+        "velocita": {
+          "x": 0,
+          "y": 0
+        },
+        "velocitaAngolare": 0,
+        "tipo": "blocco",
+        "larghezza": 0.4,
+        "altezza": 0.2
+      }
+    ],
+    "parametri": {
+      "scala": "laboratorio",
+      "g": 9.81,
+      "quotaZeroPotenziale": 0,
+      "assiPiano": "giu"
+    },
+    "prossimoId": 4
+  },
+  "vista": {
+    "camera": {
+      "centro": {
+        "x": 1.299038105676658,
+        "y": 0.7499999999999999
+      },
+      "larghezza": 3.897114317029974
+    }
+  }
+}

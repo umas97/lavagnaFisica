@@ -1,0 +1,62 @@
+{
+  "formato": "lavagna-fisica",
+  "versione": 2,
+  "metadati": {
+    "titolo": "Corpo fermo su un piano orizzontale",
+    "creato": "2026-12-01T12:00:00.000Z",
+    "modificato": "2026-12-01T12:00:00.000Z"
+  },
+  "scena": {
+    "oggetti": [
+      {
+        "tipo": "suolo",
+        "id": "o1",
+        "nome": "Suolo 1",
+        "materiale": {
+          "muStatico": 0,
+          "muDinamico": 0,
+          "liscia": true
+        },
+        "quota": 0
+      },
+      {
+        "id": "o2",
+        "nome": "A",
+        "massa": 2,
+        "carica": 0,
+        "fisso": false,
+        "rotazioneBloccata": true,
+        "inerziaManuale": null,
+        "posizione": {
+          "x": 0,
+          "y": 0.1
+        },
+        "angolo": 0,
+        "velocita": {
+          "x": 0,
+          "y": 0
+        },
+        "velocitaAngolare": 0,
+        "tipo": "blocco",
+        "larghezza": 0.4,
+        "altezza": 0.2
+      }
+    ],
+    "parametri": {
+      "scala": "laboratorio",
+      "g": 9.81,
+      "quotaZeroPotenziale": 0,
+      "assiPiano": "giu"
+    },
+    "prossimoId": 3
+  },
+  "vista": {
+    "camera": {
+      "centro": {
+        "x": 0,
+        "y": 0.1
+      },
+      "larghezza": 0.6000000000000001
+    }
+  }
+}

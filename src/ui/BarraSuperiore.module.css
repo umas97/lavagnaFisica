@@ -1,0 +1,128 @@
+.barra {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 1.5) max(12px, env(safe-area-inset-right)) calc(var(--spacing) * 1.5)
+    max(12px, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+/* Site-style instrument label for the app name */
+.marchio {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+.titolo {
+  flex: 1 1 8rem;
+  min-width: 0;
+  min-height: var(--bersaglio-min);
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-weight: 600;
+  font-size: var(--text-base);
+  text-overflow: ellipsis;
+}
+
+.titolo:hover,
+.titolo:focus {
+  border-color: var(--color-line);
+  background: var(--color-bg);
+}
+
+.stato {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+
+.stato svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.stato[data-stato='in_attesa'] {
+  opacity: 0.5;
+}
+
+.stato[data-stato='errore'] {
+  color: var(--color-errore);
+}
+
+.destra {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  margin-left: auto;
+}
+
+.destra button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.ancora {
+  position: relative;
+}
+
+.menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 15rem;
+  margin: 0;
+  padding: calc(var(--spacing) * 1.5) 0;
+  list-style: none;
+  box-shadow: var(--shadow-md);
+}
+
+/* The same list as a context menu, placed where the board was pressed */
+.contestuale {
+  position: fixed;
+  right: auto;
+  min-width: 13rem;
+}
+
+.voce:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.separa {
+  margin-top: calc(var(--spacing) * 1.5);
+  padding-top: calc(var(--spacing) * 1.5);
+  border-top: 1px solid var(--color-line);
+}
+
+.voce {
+  display: block;
+  width: 100%;
+  min-height: var(--bersaglio-min);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.voce:hover,
+.voce:focus-visible {
+  background: var(--color-surface-2);
+}
+
+@media (max-width: 480px) {
+  .marchio {
+    display: none;
+  }
+}

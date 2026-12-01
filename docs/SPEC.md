@@ -264,7 +264,7 @@ il giro della morte e la semisfera). Ognuna ha un **materiale** con μs e μk. I
 coppia corpo–superficie si possono impostare a mano, altrimenti valgono quelli della superficie.
 La spunta «liscia» li azzera.
 
-Un piano inclinato può essere **mobile**: un cuneo con massa, che scivola sul suolo.
+Un piano inclinato può essere **mobile**: un cuneo con massa, che scivola sul suolo. Solo il cuneo mobile ha la massa e una lettera come i corpi, usata nei pedici (`STATO.md` decisioni 38, 42).
 
 ### 6.3 Collegamenti e vincoli
 
@@ -843,12 +843,12 @@ della licenza va in `LICENSE`.
 - **Diagramma di corpo libero disegnato dallo studente**: lo studente disegna lui le forze sul
   corpo e l'app controlla tipo e direzione (con tolleranza). Molto utile per la didattica; si
   propone per la Fase 5 se l'insegnante conferma.
-- **Libreria di collisione**: dallo studio della Fase 2.
+- **Libreria di collisione**: dallo studio della Fase 2. *Deciso: codice nostro (SAT), `STATO.md` decisione 35.*
 - **Validazione dello schema**: libreria (per esempio Valibot, ~5 KB) o codice nostro; da
-  chiedere alla Fase 1.
+  chiedere alla Fase 1. *Deciso: Valibot, `STATO.md` decisione 13.*
 - **Forze che dipendono dal tempo** (F(t) a gradini o lineare): utili per l'impulso; da decidere
   alla Fase 3.
-- **Palette dei colori delle forze** nei due temi: da approvare alla Fase 2.
+- **Palette dei colori delle forze** nei due temi: da approvare alla Fase 2. *Approvata, `STATO.md` decisione 35.*
 - **Dominio del Worker di prova** (workers.dev o un sottodominio personale).
 - **Lingua inglese** dell'interfaccia: le stringhe sono già separate, la traduzione non è in v1.
 

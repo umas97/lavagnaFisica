@@ -30,9 +30,14 @@ export interface PianoInclinato extends SuperficieBase {
   angolo: number;
   lunghezza: number;
   verso: 'destra' | 'sinistra';
-  /** A movable wedge with mass that slides on the ground (SPEC §6.2). */
-  mobile: boolean;
+  /** A movable wedge that slides on the ground (SPEC §6.2), or null for a fixed plane. */
+  cuneo: Cuneo | null;
+}
+
+/** What only a movable wedge has: a mass, and a letter like a body's for the subscripts (N_AB). */
+export interface Cuneo {
   massa: number;
+  lettera: string;
 }
 
 /** Vertical wall standing on `posizione`, with the free side facing `lato`. */

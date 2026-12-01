@@ -1,0 +1,92 @@
+{
+  "formato": "lavagna-fisica",
+  "versione": 2,
+  "metadati": {
+    "titolo": "Due blocchi a contatto spinti da una forza",
+    "creato": "2026-12-01T12:00:00.000Z",
+    "modificato": "2026-12-01T12:00:00.000Z"
+  },
+  "scena": {
+    "oggetti": [
+      {
+        "tipo": "suolo",
+        "id": "o1",
+        "nome": "Suolo 1",
+        "materiale": {
+          "muStatico": 0,
+          "muDinamico": 0,
+          "liscia": true
+        },
+        "quota": 0
+      },
+      {
+        "id": "o2",
+        "nome": "A",
+        "massa": 2,
+        "carica": 0,
+        "fisso": false,
+        "rotazioneBloccata": true,
+        "inerziaManuale": null,
+        "posizione": {
+          "x": 0,
+          "y": 0.1
+        },
+        "angolo": 0,
+        "velocita": {
+          "x": 0,
+          "y": 0
+        },
+        "velocitaAngolare": 0,
+        "tipo": "blocco",
+        "larghezza": 0.4,
+        "altezza": 0.2
+      },
+      {
+        "id": "o3",
+        "nome": "B",
+        "massa": 3,
+        "carica": 0,
+        "fisso": false,
+        "rotazioneBloccata": true,
+        "inerziaManuale": null,
+        "posizione": {
+          "x": 0.4,
+          "y": 0.1
+        },
+        "angolo": 0,
+        "velocita": {
+          "x": 0,
+          "y": 0
+        },
+        "velocitaAngolare": 0,
+        "tipo": "blocco",
+        "larghezza": 0.4,
+        "altezza": 0.2
+      },
+      {
+        "tipo": "forza",
+        "id": "o4",
+        "nome": "F",
+        "corpo": "o2",
+        "modulo": 10,
+        "angolo": 0
+      }
+    ],
+    "parametri": {
+      "scala": "laboratorio",
+      "g": 9.81,
+      "quotaZeroPotenziale": 0,
+      "assiPiano": "giu"
+    },
+    "prossimoId": 5
+  },
+  "vista": {
+    "camera": {
+      "centro": {
+        "x": 0.20000000000000004,
+        "y": 0.1
+      },
+      "larghezza": 1.2000000000000002
+    }
+  }
+}

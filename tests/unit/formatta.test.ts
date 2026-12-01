@@ -106,3 +106,10 @@ describe('test 34: formattazione', () => {
     expect(formattaScientifico(-6.674e-11, 4)).toBe('−6,674·10⁻¹¹');
   });
 });
+
+describe('rumore binario', () => {
+  it('9,81 · sin 30° si mostra 4,91 come sulla carta (4,905), non 4,90', () => {
+    expect(formatta(9.81 * Math.sin(Math.PI / 6), 'accelerazione').testo).toBe('4,91\u00a0m/s²');
+    expect(formatta(0.1 + 0.2, 'lunghezza', { cifre: 2 }).testo).toBe('30\u00a0cm');
+  });
+});
