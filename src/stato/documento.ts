@@ -6,7 +6,9 @@ import { nuovoDocumento } from '../documento/file';
 import type { Documento, Vista } from '../documento/tipi';
 import * as cr from './cronologia';
 import { nuovoIdLavagna } from './id';
+import { useInterfaccia } from './interfaccia';
 import { tendi } from './tendi';
+import { trasporta } from './trasporta';
 
 /** Width of the window in CSS px, or undefined outside a browser (unit tests). */
 export const larghezzaSchermo = (): number | undefined =>
@@ -22,7 +24,11 @@ export interface StatoDocumento {
   /** Bumped on every change worth saving (scene, title, view). */
   readonly revisione: number;
 
-  modifica(ricetta: cr.Ricetta): void;
+  /**
+   * Changes the scene. Bodies resting on what changed follow it (decision 45) unless
+   * `trasporta` is false; by default they do when "rest on surfaces" is on.
+   */
+  modifica(ricetta: cr.Ricetta, opzioni?: { readonly trasporta?: boolean }): void;
   iniziaGesto(): void;
   concludiGesto(): void;
   annullaGesto(): void;
@@ -61,11 +67,13 @@ export const useDocumento = create<StatoDocumento>()((set, get) => {
     solaLettura: false,
     revisione: 0,
 
-    modifica(ricetta) {
+    modifica(ricetta, opzioni = {}) {
       if (get().solaLettura) return;
+      const porta = opzioni.trasporta ?? useInterfaccia.getState().agganciaSuperfici;
       esegui((s, c) =>
         cr.modifica(s, c, (bozza) => {
           ricetta(bozza);
+          if (porta) trasporta(s, bozza);
           tendi(bozza);
         }),
       );

@@ -68,3 +68,28 @@ test('decisioni 40–42: verso degli assi, termini positivi prima, lettera del c
   await expect(ispettore.getByLabel('Massa')).toHaveValue(/^5(,0+)?\skg$/);
   expect(errori).toEqual([]);
 });
+
+test('decisione 45: cambiando l’angolo del piano il blocco appoggiato lo segue', async ({ page }) => {
+  const errori = raccogliErrori(page);
+  await page.goto('/');
+  await metti(page, 'Piano inclinato', 200, 500);
+  await metti(page, 'Blocco', 380, 420);
+  const stato = page.getByTestId('stato-sistema');
+  await expect(stato).toContainText('4,91 m/s²');
+
+  const ispettore = page.getByRole('complementary');
+  await page.getByRole('button', { name: 'Chiudi l’ispettore' }).click();
+  const p = await punto(page, 230, 490);
+  await page.mouse.click(p.x, p.y);
+  const angolo = ispettore.getByLabel('Inclinazione');
+  await angolo.fill('45');
+  await angolo.press('Enter');
+  await expect(angolo).toHaveValue('45°');
+  // still on the slope: a = g sin 45°, not free fall (9,81)
+  await expect(stato).toContainText('6,94 m/s²');
+
+  // one undo step brings back plane and block together
+  await page.getByRole('button', { name: 'Annulla', exact: true }).click();
+  await expect(stato).toContainText('4,91 m/s²');
+  expect(errori).toEqual([]);
+});

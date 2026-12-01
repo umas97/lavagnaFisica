@@ -245,6 +245,7 @@ Numerate; quelle della specifica (§4, «Decisioni prese») non si ripetono qui.
 | 38 — piano inclinato e blocco nell'ispettore     | `tests/e2e/fisica.spec.ts`                                                                                                  | ✅    |
 | 45 — ogni esempio si apre senza errori           | `tests/e2e/fisica.spec.ts` (anticipato dalla Fase 3)                                                                        | ✅    |
 | 31 — file della versione 1 (cuneo, piano fisso)  | `tests/unit/documento-file.test.ts`, `tests/fixtures/v1-*.lavagna`                                                          | ✅    |
+| 45 — i corpi appoggiati seguono                  | `tests/unit/trasporta.test.ts`; `tests/e2e/fisica.spec.ts`                                                                  | ✅    |
 | decisioni 36–42                                  | `equazioni`, `documento-file`, `oggetti-lavagna`, `altezza-ispettore` (unit); `lavagna.spec`, `fisica.spec` (e2e)           | ✅    |
 | altri della Fase 2                               | esempi aggiornati e risolti, etichette, equazioni, formattazione con esattezza                                              | ✅    |
 | altri della Fase 1                               | camera e griglia, oggetti e maniglie (unit); tavolozza e ispettore, link, le mie lavagne, menu contestuale, testo (e2e)     | ✅    |
@@ -311,6 +312,15 @@ Macchina: PC di sviluppo del §3.1.
       forze;
     - cuneo: campo «Lettera (nei pedici)» nell'ispettore, lettera scritta nel baricentro del cuneo;
       un corpo nuovo non prende una lettera già usata da un cuneo.
+45. **I corpi appoggiati seguono ciò su cui stanno** (richiesta dell'insegnante, 2026-12-01):
+    quando una modifica cambia forma o posizione di una superficie, di un cuneo o di un corpo, i
+    corpi che prima ci erano a contatto (e che la modifica non ha toccato) lo seguono: stessa
+    frazione lungo la faccia, stessa distanza, ruotati con lei. Vale per l'ispettore, le maniglie,
+    la rotazione e il trascinamento, ed è un solo passo da annullare. Sui corpi e sui cunei conta
+    solo ciò che sta sopra (un blocco accanto non viene trascinato); ciò che è portato porta a sua
+    volta. Il legame è il contatto, lo stesso del solutore: niente di nuovo nel file. Non vale per
+    i corpi fissi, con Alt durante il gesto, né con «Appoggia i corpi alle superfici» spento
+    (`src/stato/trasporta.ts`).
 
 ## Domande aperte per l'insegnante
 

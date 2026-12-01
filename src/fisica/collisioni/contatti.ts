@@ -1,5 +1,5 @@
-// Contact geometry (SPEC §7.7), behind this adapter only. PROVISIONAL: our own SAT code, as
-// recommended by docs/collisioni.md, waiting for the teacher's confirmation.
+// Contact geometry (SPEC §7.7), behind this adapter only: our own SAT code, as recommended by
+// docs/collisioni.md and confirmed by the teacher (STATO.md decision 35).
 //
 // Phase 2 needs one contact per pair (bodies translate only, rotation locked): the normal and the
 // gap. A positive gap means apart, zero touching, negative overlapping. The normal acts on body A

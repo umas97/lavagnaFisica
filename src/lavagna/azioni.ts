@@ -41,6 +41,9 @@ export interface Azione {
   annulla(): void;
 }
 
+/** Bodies resting on what is being dragged follow it (decision 45); Alt leaves them behind. */
+const porta = (e: PuntoEvento): boolean => useInterfaccia.getState().agganciaSuperfici && !e.alt;
+
 /** Below this movement (CSS px) a press is a tap, not a drag. */
 export const SOGLIA_TRASCINAMENTO = 4;
 
@@ -122,18 +125,21 @@ export function azioneSposta(
         const posizione = a?.posizione ?? proposto.posizione;
         const angolo = a?.angolo ?? corpoSolo.angolo;
         applicato = { x: posizione.x - corpoSolo.posizione.x, y: posizione.y - corpoSolo.posizione.y };
-        useDocumento.getState().modifica((s) => {
-          const o = s.oggetti.find((x) => x.id === corpoSolo.id);
-          if (o && isCorpo(o as Oggetto)) {
-            (o as Corpo).posizione = posizione;
-            (o as Corpo).angolo = angolo;
-          }
-        });
+        useDocumento.getState().modifica(
+          (s) => {
+            const o = s.oggetti.find((x) => x.id === corpoSolo.id);
+            if (o && isCorpo(o as Oggetto)) {
+              (o as Corpo).posizione = posizione;
+              (o as Corpo).angolo = angolo;
+            }
+          },
+          { trasporta: true },
+        );
         return;
       }
       const passo = { x: d.x - applicato.x, y: d.y - applicato.y };
       applicato = d;
-      useDocumento.getState().modifica((s) => sposta(s, ids, passo));
+      useDocumento.getState().modifica((s) => sposta(s, ids, passo), { trasporta: porta(e) });
     },
     fine() {
       ctx.guida = null;
@@ -159,10 +165,13 @@ export function azioneManiglia(ctx: Contesto, id: string, chiave: ChiaveManiglia
       }
       // nothing shrinks below 4 px at the current zoom
       const minimo = 4 / camera.scala;
-      useDocumento.getState().modifica((s) => {
-        const o = s.oggetti.find((x) => x.id === id);
-        if (o) spostaManiglia(o, chiave, q, minimo);
-      });
+      useDocumento.getState().modifica(
+        (s) => {
+          const o = s.oggetti.find((x) => x.id === id);
+          if (o) spostaManiglia(o, chiave, q, minimo);
+        },
+        { trasporta: porta(e) },
+      );
     },
     fine() {
       useDocumento.getState().concludiGesto();
@@ -190,10 +199,13 @@ export function azioneRuota(ctx: Contesto, id: string): Azione {
       }
       // keep the angle in (−180°, 180°]
       angolo = Math.atan2(Math.sin(angolo), Math.cos(angolo));
-      useDocumento.getState().modifica((s) => {
-        const b = s.oggetti.find((x) => x.id === id);
-        if (b && eRuotabile(b as Oggetto)) (b as { angolo: number }).angolo = angolo;
-      });
+      useDocumento.getState().modifica(
+        (s) => {
+          const b = s.oggetti.find((x) => x.id === id);
+          if (b && eRuotabile(b as Oggetto)) (b as { angolo: number }).angolo = angolo;
+        },
+        { trasporta: porta(e) },
+      );
     },
     fine() {
       useDocumento.getState().concludiGesto();
