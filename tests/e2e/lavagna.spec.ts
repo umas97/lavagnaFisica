@@ -290,6 +290,7 @@ test.describe('sul telefono', () => {
     await metti(page, 'Blocco', 195, 250);
     const ispettore = page.getByRole('complementary');
     const maniglia = ispettore.getByRole('separator', { name: /Altezza dell’ispettore/ });
+    await ispettore.getByRole('button', { name: 'Mostra i dettagli' }).click();
     const prima = (await ispettore.boundingBox())!.height;
     expect(prima).toBeCloseTo(211, 0);
 
@@ -312,6 +313,30 @@ test.describe('sul telefono', () => {
     await expect(descrizione(page)).toContainText('Blocco A');
     // the board is taller without the inspector, so select by keyboard rather than by position
     await page.keyboard.press('ControlOrMeta+a');
+    await ispettore.getByRole('button', { name: 'Mostra i dettagli' }).click();
     await expect.poll(async () => (await ispettore.boundingBox())!.height).toBeCloseTo(144, 0);
+  });
+
+  test('l’ispettore parte sempre chiuso: solo il titolo, i dettagli a richiesta', async ({ page }) => {
+    await page.goto('/');
+    await metti(page, 'Blocco', 120, 250);
+    const ispettore = page.getByRole('complementary');
+    await expect(ispettore.getByRole('heading', { level: 2 })).toHaveText('Blocco · A');
+    const massa = ispettore.getByLabel('Massa');
+    await expect(massa).toBeHidden();
+    expect((await ispettore.boundingBox())!.height).toBeLessThan(80);
+
+    const mostra = ispettore.getByRole('button', { name: 'Mostra i dettagli' });
+    await mostra.click();
+    await expect(massa).toBeVisible();
+    await ispettore.getByRole('button', { name: 'Nascondi i dettagli' }).click();
+    await expect(massa).toBeHidden();
+
+    // a new selection starts closed again, even if the previous one was open
+    await mostra.click();
+    await metti(page, 'Disco', 280, 250);
+    await expect(ispettore.getByRole('heading', { level: 2 })).toHaveText('Disco · B');
+    await expect(ispettore.getByLabel('Raggio')).toBeHidden();
+    await expect(ispettore.getByRole('button', { name: 'Mostra i dettagli' })).toBeVisible();
   });
 });

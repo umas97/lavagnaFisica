@@ -86,8 +86,8 @@ export function disegnaCollegamento(p: Pennello, o: Oggetto, oggetti: readonly O
       ctx.arc(sc.x, sc.y, 2.5 * p.spessore, 0, 2 * Math.PI);
       ctx.fillStyle = colori.superficieBordo;
       ctx.fill();
-      if (o.centro.corpo === null) {
-        // a fixed pulley hangs from a short support
+      if (o.centro.corpo === null || !ix.corpi.has(o.centro.corpo)) {
+        // a fixed pulley (in the world or on a surface) hangs from a short support
         ctx.beginPath();
         ctx.moveTo(sc.x, sc.y);
         ctx.lineTo(sc.x, sc.y - r - 8 * p.spessore);

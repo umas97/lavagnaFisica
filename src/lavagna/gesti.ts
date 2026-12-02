@@ -8,6 +8,7 @@ import { eLegame, useInterfaccia } from '../stato/interfaccia';
 import { aggiungiCarrucola, aggiungiForza } from '../stato/nuoviCollegamenti';
 import { mostraSuggerimento } from './suggerimenti';
 import { azioneCollega } from './azioneCollega';
+import { calamita } from './calamita';
 import { agganciaCorpo, SOGLIA_AGGANCIO_PX } from './aggancioSuperfici';
 import { isCorpo } from '../fisica/modello/scena';
 import { aggiungiOggetto, nuovoId, unitaDiScala } from '../stato/nuoviOggetti';
@@ -362,8 +363,12 @@ export class Gesti {
           nuovo = aggiungiForza(s, corpo.id);
         });
       } else if (voce === 'carrucola') {
-        // on a body it is a mobile pulley carried by it, elsewhere a fixed one
-        const centro = corpo ? { corpo: corpo.id, punto: { x: 0, y: 0 } } : { corpo: null, punto: q };
+        // on a body it is a mobile pulley carried by it; near a surface it hangs on it (the
+        // magnet, as for the links) and follows it; elsewhere it is fixed in the world
+        const c = p.alt
+          ? null
+          : calamita(doc.documento.scena.oggetti, schermoAMondo(camera, p.s), camera.scala);
+        const centro = c?.aggancio ?? { corpo: null, punto: q };
         doc.modifica((s) => {
           nuovo = aggiungiCarrucola(s, centro, 0.15 * u);
         });

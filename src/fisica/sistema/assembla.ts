@@ -269,14 +269,15 @@ export function assembla(scena: Scena): Sistema {
       const u = { x: d.x / l, y: d.y / l };
       if (o.tipo === 'molla') {
         const f = o.k * (l - o.lunghezzaRiposo);
-        if (o.a.corpo)
+        // a spring hung on a fixed surface pulls only the body at its other end
+        if (o.a.corpo && perId.has(o.a.corpo))
           aggiungiForza({
             tipo: 'elastica',
             corpo: o.a.corpo,
             origine: o.id,
             vettore: { x: f * u.x, y: f * u.y },
           });
-        if (o.b.corpo)
+        if (o.b.corpo && perId.has(o.b.corpo))
           aggiungiForza({
             tipo: 'elastica',
             corpo: o.b.corpo,

@@ -1,6 +1,7 @@
 // What a pointer does between down and up (SPEC §9.2–9.4): move, rotate, rectangle selection,
 // pan, pen stroke, pinch. Each action is a small object driven by ./gesti.ts; changes to the
 // scene go through the store inside a history gesture, so a whole drag is one undo step.
+import type { Collegamento } from '../fisica/modello/collegamenti';
 import type { Corpo } from '../fisica/modello/corpi';
 import { isCorpo, type Oggetto } from '../fisica/modello/scena';
 import { agganciaCorpo, SOGLIA_AGGANCIO_PX } from './aggancioSuperfici';
@@ -29,8 +30,8 @@ export interface Contesto {
   tratto: { punti: Vec2[]; spessore: number; colore: string } | null;
   /** Id of the surface a dragged body is snapping onto (drawn as a guide), or null. */
   guida: string | null;
-  /** Link being drawn: from `da` to the pointer, world coordinates. */
-  legame: { da: Vec2; a: Vec2 } | null;
+  /** Link being drawn: what letting go would create, and the ends the magnet holds (world). */
+  legame: { collegamento: Collegamento; calamite: Vec2[] } | null;
   colorePenna(): string;
 }
 

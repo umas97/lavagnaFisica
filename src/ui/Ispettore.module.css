@@ -9,6 +9,15 @@
   overflow: hidden;
 }
 
+/* Open/close the phone strip: only on phones */
+.espandi {
+  display: none;
+  margin: calc(var(--spacing) * -2) 0;
+  margin-left: auto;
+  border-color: transparent;
+  background: transparent;
+}
+
 .chiudi {
   margin: calc(var(--spacing) * -2) calc(var(--spacing) * -3) calc(var(--spacing) * -2) 0;
   border-color: transparent;
@@ -153,6 +162,19 @@ textarea.input {
 
   .maniglia {
     display: flex;
+  }
+
+  .espandi {
+    display: inline-flex;
+  }
+
+  /* closed (the default at every new selection): only the title bar, the board keeps the rest */
+  .ispettore[data-aperto='false'] {
+    height: auto;
+  }
+
+  .ispettore[data-aperto='false'] .corpo {
+    display: none;
   }
 }
 

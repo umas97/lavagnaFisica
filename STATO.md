@@ -246,6 +246,8 @@ Numerate; quelle della specifica (§4, «Decisioni prese») non si ripetono qui.
 | 45 — ogni esempio si apre senza errori           | `tests/e2e/fisica.spec.ts` (anticipato dalla Fase 3)                                                                        | ✅    |
 | 31 — file della versione 1 (cuneo, piano fisso)  | `tests/unit/documento-file.test.ts`, `tests/fixtures/v1-*.lavagna`                                                          | ✅    |
 | 45 — i corpi appoggiati seguono                  | `tests/unit/trasporta.test.ts`; `tests/e2e/fisica.spec.ts`                                                                  | ✅    |
+| 46 — agganci alle superfici, calamita            | `tests/unit/agganci-superfici.test.ts`; `tests/e2e/fisica.spec.ts`                                                          | ✅    |
+| 48 — ispettore chiuso sul telefono               | `tests/e2e/lavagna.spec.ts`                                                                                                 | ✅    |
 | decisioni 36–42                                  | `equazioni`, `documento-file`, `oggetti-lavagna`, `altezza-ispettore` (unit); `lavagna.spec`, `fisica.spec` (e2e)           | ✅    |
 | altri della Fase 2                               | esempi aggiornati e risolti, etichette, equazioni, formattazione con esattezza                                              | ✅    |
 | altri della Fase 1                               | camera e griglia, oggetti e maniglie (unit); tavolozza e ispettore, link, le mie lavagne, menu contestuale, testo (e2e)     | ✅    |
@@ -271,6 +273,7 @@ Macchina: PC di sviluppo del §3.1.
 | 2026-12-01 | Pan 200 oggetti con le forze   | 45–47 fps (§17 sandbox: ≥ 30); disegno 4 ms mediana, 8–10 ms p99     |
 | 2026-12-01 | Test (Fase 2)                  | 141 unitari; 66 e2e (22 × Chromium, Firefox, WebKit) + 3 misure      |
 | 2026-12-01 | Test (domande chiuse)          | 155 unitari; 78 e2e (26 × Chromium, Firefox, WebKit) + 3 misure      |
+| 2026-12-02 | Test (calamita, ispettore)     | 174 unitari; 87 e2e (29 × Chromium, Firefox, WebKit) + 3 misure      |
 
 35. **Domande della Fase 1 e 2 chiuse** con l'insegnante (2026-12-01):
     - **Valori predefiniti** degli oggetti e dei collegamenti confermati (`src/stato/nuoviOggetti.ts`),
@@ -321,6 +324,28 @@ Macchina: PC di sviluppo del §3.1.
     volta. Il legame è il contatto, lo stesso del solutore: niente di nuovo nel file. Non vale per
     i corpi fissi, con Alt durante il gesto, né con «Appoggia i corpi alle superfici» spento
     (`src/stato/trasporta.ts`).
+46. **Collegamenti appesi a qualunque oggetto, con la calamita** (richiesta dell'insegnante,
+    2026-12-02): funi, molle, aste e carrucole si agganciano ai corpi e anche alle superfici
+    (suolo, piano inclinato, parete, superficie libera, guida). Sui corpi l'estremo va nel
+    baricentro (Fase 2: le forze agiscono lì; il punto sul bordo arriva con la Fase 4); sulle
+    superfici va sullo spigolo vicino (cima del piano o della parete, estremi del segmento o della
+    guida) entro 18 px, altrimenti sul punto più vicino del contorno, entro 20 px; a pari distanza
+    vince il corpo. Il punto si salva nel riferimento della superficie (`riferimento()` in
+    `src/fisica/geometria/agganci.ts`), scalato con la sua forma: la carrucola in cima al piano
+    resta in cima quando cambiano angolo, lunghezza o verso. Nel file non cambia niente di nuovo:
+    `Aggancio.corpo` è l'id dell'oggetto a cui è appeso (lo schema accettava già ogni id). Per il
+    solutore una superficie fissa è il mondo, il cuneo mobile un corpo come gli altri. Eliminando
+    la superficie si eliminano i collegamenti appesi (come per i corpi). Alt sospende la calamita.
+    Conseguenza da tenere a mente: una fune dal baricentro di un blocco alla cima del piano non è
+    esattamente parallela al pendio (T = 4,95 N invece di 4,91 N per 1 kg a 30°).
+47. **Anteprima del collegamento**: mentre si trascina si vede il collegamento così come sarà
+    rilasciato (la fune che avvolge le carrucole prese, la molla a zigzag), con un anello sugli
+    estremi tenuti dalla calamita e la superficie evidenziata (`src/lavagna/azioneCollega.ts`,
+    `src/lavagna/calamita.ts`).
+48. **Ispettore sul telefono chiuso di default** (richiesta dell'insegnante, 2026-12-02; cambia la
+    decisione 23): a ogni nuova selezione si vede solo la testata (titolo, «Mostra i dettagli»,
+    chiudi); i dettagli si aprono col pulsante o trascinando il bordo, all'altezza ricordata
+    (decisione 39). Sul computer l'ispettore resta una colonna sempre aperta.
 
 ## Domande aperte per l'insegnante
 

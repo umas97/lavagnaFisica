@@ -95,6 +95,8 @@ export const it = {
   'ispettore.nessuno': 'Seleziona un oggetto per vederne i parametri.',
   'ispettore.multipla': '{n} oggetti selezionati',
   'ispettore.chiudi': 'Chiudi l’ispettore',
+  'ispettore.mostra': 'Mostra i dettagli',
+  'ispettore.nascondi': 'Nascondi i dettagli',
   'ispettore.ridimensiona': 'Altezza dell’ispettore (trascina o usa le frecce)',
   'ispettore.nome': 'Nome',
   'ispettore.massa': 'Massa',

@@ -1,6 +1,7 @@
 // Renderer of the board (SPEC §9.1): background, adaptive grid, objects, selection, handles,
 // gesture previews and scale bar. It reads the scene and draws; it never changes anything.
 import { isCollegamento, type Oggetto, type Scena } from '../fisica/modello/scena';
+import type { Collegamento } from '../fisica/modello/collegamenti';
 import type { Soluzione } from '../fisica/soluzione';
 import type { Vec2 } from '../fisica/modello/vettore';
 import { formatta } from '../formato/formatta';
@@ -24,7 +25,7 @@ export interface Sovrapposizioni {
   /** Surface a dragged body is snapping onto, highlighted as a guide (SPEC §9.3). */
   readonly guida: string | null;
   /** Link being drawn, world coordinates. */
-  readonly legame: { readonly da: Vec2; readonly a: Vec2 } | null;
+  readonly legame: { readonly collegamento: Collegamento; readonly calamite: readonly Vec2[] } | null;
   /** Pen stroke in progress, world coordinates. */
   readonly tratto: {
     readonly punti: readonly Vec2[];
@@ -192,16 +193,18 @@ export function disegnaLavagna(
   }
 
   if (s.legame) {
-    const a = mondoASchermo(camera, s.legame.da);
-    const b = mondoASchermo(camera, s.legame.a);
+    // the link as it will be once let go, a little faded, and a ring on each end the magnet holds
+    ctx.globalAlpha = 0.75;
+    disegnaCollegamento(p, s.legame.collegamento, scena.oggetti);
+    ctx.globalAlpha = 1;
     ctx.strokeStyle = colori.selezione;
     ctx.lineWidth = 2;
-    ctx.setLineDash([6, 4]);
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    for (const q of s.legame.calamite) {
+      const v = mondoASchermo(camera, q);
+      ctx.beginPath();
+      ctx.arc(v.x, v.y, 7 * s.spessore, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
   }
 
   if (s.rettangolo) {

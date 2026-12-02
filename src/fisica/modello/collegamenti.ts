@@ -2,8 +2,10 @@
 import type { Vec2 } from './vettore';
 
 /**
- * Where a link is attached: to a body (point in the body frame, relative to its centre of mass)
- * or to the world (`corpo` null, point in world coordinates).
+ * Where a link is attached: to a body (point in the body frame, relative to its centre of mass),
+ * to a surface (point in the surface's frame, see `riferimento` in geometria/agganci.ts, so that it
+ * follows the surface) or to the world (`corpo` null, point in world coordinates). The field keeps
+ * its name `corpo` for the file format: it is the id of the object the link hangs on.
  */
 export interface Aggancio {
   corpo: string | null;

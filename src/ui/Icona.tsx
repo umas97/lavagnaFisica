@@ -17,6 +17,8 @@ const PERCORSI = {
   ripeti: 'M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3',
   menu: 'M4 6h16M4 12h16M4 18h16',
   chiudi: 'M6 6l12 12M18 6L6 18',
+  su: 'M6 15l6-6 6 6',
+  giu: 'M6 9l6 6 6-6',
   elimina: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   duplica: 'M8 8h12v12H8zM4 16V4h12',
   davanti: 'M4 14V4h10M8 8h12v12H8z',
