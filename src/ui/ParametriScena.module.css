@@ -1,0 +1,17 @@
+.campi {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 3);
+  min-width: min(22rem, 80vw);
+}
+
+.preset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+.preset [aria-pressed='true'] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}

@@ -193,6 +193,24 @@ export function BarraStrumenti() {
           premuto={ui.mostraAccelerazioni}
           onClick={() => ui.imposta({ mostraAccelerazioni: !ui.mostraAccelerazioni })}
         />
+        <Pulsante
+          icona="scia"
+          etichetta={t('strumento.scia')}
+          premuto={ui.mostraScia}
+          onClick={() => ui.imposta({ mostraScia: !ui.mostraScia })}
+        />
+        <Pulsante
+          icona="stroboscopia"
+          etichetta={t('strumento.stroboscopia')}
+          premuto={ui.stroboscopia}
+          onClick={() => ui.imposta({ stroboscopia: !ui.stroboscopia, mostraScia: true })}
+        />
+        <Pulsante
+          icona="grafico"
+          etichetta={t('pannello.apri')}
+          premuto={ui.pannello !== null}
+          onClick={() => ui.imposta({ pannello: ui.pannello ? null : 'energia' })}
+        />
       </div>
 
       <div className={stili.gruppo}>

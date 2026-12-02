@@ -3,7 +3,8 @@
 // follows the theme. React hosts it in a single component (LavagnaCanvas.tsx).
 import type { Vec2 } from '../fisica/modello/vettore';
 import { useDocumento } from '../stato/documento';
-import { scenaVisibile, useSimulazione } from '../stato/simulazione';
+import { registroAttivo, scenaVisibile, useSimulazione } from '../stato/simulazione';
+import { sciaDi } from './scia';
 import { useInterfaccia } from '../stato/interfaccia';
 import { registraAnteprima } from '../stato/salvataggio';
 import { soluzioneVisibile } from '../stato/soluzione';
@@ -204,6 +205,9 @@ export class Lavagna implements Contesto {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const ui = useInterfaccia.getState();
     const scena = scenaVisibile();
+    const registro = registroAttivo();
+    const corrente = useSimulazione.getState().corrente;
+    const scia = registro && corrente && ui.mostraScia ? sciaDi(registro, corrente.t, ui.stroboscopia) : null;
     disegnaLavagna(this.ctx, this.cam, this.colori, scena, {
       soluzione: soluzioneVisibile(),
       grandezze: {
@@ -218,6 +222,7 @@ export class Lavagna implements Contesto {
       guida: this.guida,
       grigliaVisibile: ui.grigliaVisibile,
       spessore: ui.presentazione ? 1.5 : 1,
+      scia,
     });
     this.ultimoFrameMs = performance.now() - t0;
     // the view, readable from outside (end-to-end tests, debugging); costs nothing per frame

@@ -2,6 +2,7 @@
 // the board options. It is never undone or saved in the file.
 import { create } from 'zustand';
 import type { ColoreAnnotazione } from '../fisica/modello/annotazioni';
+import type { Serie } from '../fisica/simulazione/serie';
 import { TIPI_LEGAME, type TipoLegame } from './nuoviCollegamenti';
 import type { TipoPaletta } from './nuoviOggetti';
 
@@ -32,6 +33,13 @@ export interface StatoInterfaccia {
   readonly mostraForze: boolean;
   readonly mostraRisultante: boolean;
   readonly mostraAccelerazioni: boolean;
+  /** Trail of the trajectory during a simulation (on at start, decision 54), with dots. */
+  readonly mostraScia: boolean;
+  readonly stroboscopia: boolean;
+  /** Panel under the board: energy bars, graph, or closed (SPEC §8.4). */
+  readonly pannello: 'energia' | 'grafico' | null;
+  /** Series drawn in the graph; empty: the first moving body's speed. */
+  readonly serieGrafico: readonly Serie[];
   /** Open context menu, at this page point (CSS px), or null. */
   readonly menu: { readonly x: number; readonly y: number } | null;
 
@@ -58,6 +66,10 @@ export const useInterfaccia = create<StatoInterfaccia>()((set) => ({
   mostraForze: true,
   mostraRisultante: false,
   mostraAccelerazioni: true,
+  mostraScia: true,
+  stroboscopia: false,
+  pannello: null,
+  serieGrafico: [],
   menu: null,
 
   scegliStrumento: (strumento) => set({ strumento, testoInModifica: null }),

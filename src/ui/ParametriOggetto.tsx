@@ -8,7 +8,7 @@ import { t } from '../i18n';
 import { useDocumento } from '../stato/documento';
 import { MASSA_CUNEO, nomeCorpoLibero } from '../stato/nuoviOggetti';
 import { CampiCollegamento } from './CampiCollegamento';
-import { cambia, CampoNome, Numero, Scelta, Spunta } from './campiIspettore';
+import { cambia, CampoNome, Numero, Scelta, Spunta, type Bozza } from './campiIspettore';
 import stili from './Ispettore.module.css';
 
 function CampiMateriale({ id, m }: { readonly id: string; readonly m: Materiale }) {
@@ -98,6 +98,38 @@ function Posizione({ id, p }: { readonly id: string; readonly p: { x: number; y:
   );
 }
 
+/**
+ * Initial velocity as modulus and direction, like an applied force («v₀ = 10 m/s a 30°»). Changing
+ * one keeps the other; a body at rest keeps its last direction at 0°.
+ */
+function VelocitaIniziale({ id, v }: { readonly id: string; readonly v: { x: number; y: number } }) {
+  const modulo = Math.hypot(v.x, v.y);
+  const direzione = modulo > 0 ? Math.atan2(v.y, v.x) : 0;
+  const scrivi = (b: Bozza, m: number, a: number) => {
+    if (!('velocita' in b)) return;
+    b.velocita = { x: m * Math.cos(a), y: m * Math.sin(a) };
+  };
+  return (
+    <div className={stili.coppia}>
+      <Numero
+        id={id}
+        chiave="ispettore.velocitaIniziale"
+        valore={modulo}
+        dimensione="velocita"
+        vincolo="nonNegativo"
+        scrivi={(b, m) => scrivi(b, m, direzione)}
+      />
+      <Numero
+        id={id}
+        chiave="ispettore.direzioneVelocita"
+        valore={direzione}
+        dimensione="angolo"
+        scrivi={(b, a) => scrivi(b, modulo, a)}
+      />
+    </div>
+  );
+}
+
 export function ParametriOggetto({ o }: { readonly o: Oggetto }) {
   const id = o.id;
   if (isCorpo(o)) {
@@ -181,6 +213,7 @@ export function ParametriOggetto({ o }: { readonly o: Oggetto }) {
           />
         )}
         <Posizione id={id} p={o.posizione} />
+        {!o.fisso && <VelocitaIniziale id={id} v={o.velocita} />}
         <Numero
           id={id}
           chiave="ispettore.carica"

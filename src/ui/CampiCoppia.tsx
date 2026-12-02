@@ -2,7 +2,7 @@
 // set by hand. Without a setting a body–surface pair uses the surface's material and two bodies
 // are smooth.
 import type { Oggetto } from '../fisica/modello/scena';
-import { isCorpo } from '../fisica/modello/scena';
+import { isCorpo, type CoppiaAttrito } from '../fisica/modello/scena';
 import type { Materiale } from '../fisica/modello/superfici';
 import { t } from '../i18n';
 import { useDocumento } from '../stato/documento';
@@ -14,13 +14,14 @@ const LISCIO: Materiale = { muStatico: 0, muDinamico: 0, liscia: true };
 
 export function CampiCoppia({ a, b }: { readonly a: Oggetto; readonly b: Oggetto }) {
   const coppie = useDocumento((s) => s.documento.scena.coppie);
+  const restituzione = useDocumento((s) => s.documento.scena.parametri.restituzione);
   if (!isCorpo(a) && !isCorpo(b)) return null;
   const impostata = coppie?.find((c) => (c.a === a.id && c.b === b.id) || (c.a === b.id && c.b === a.id));
   const superficie = 'materiale' in a ? a.materiale : 'materiale' in b ? b.materiale : null;
   const m = impostata?.materiale ?? superficie ?? LISCIO;
   const nome = (o: Oggetto) => ('nome' in o ? o.nome : '');
 
-  const scrivi = (r: (m: Materiale) => void) =>
+  const scrivi = (r: (m: Materiale, c: CoppiaAttrito) => void) =>
     useDocumento.getState().modifica((s) => {
       s.coppie ??= [];
       let c = s.coppie.find((x) => (x.a === a.id && x.b === b.id) || (x.a === b.id && x.b === a.id));
@@ -28,7 +29,7 @@ export function CampiCoppia({ a, b }: { readonly a: Oggetto; readonly b: Oggetto
         c = { a: a.id, b: b.id, materiale: { ...m } };
         s.coppie.push(c);
       }
-      r(c.materiale);
+      r(c.materiale, c);
     });
 
   return (
@@ -67,6 +68,13 @@ export function CampiCoppia({ a, b }: { readonly a: Oggetto; readonly b: Oggetto
           />
         </div>
       )}
+      <CampoGrandezza
+        etichetta={t('ispettore.restituzioneCoppia')}
+        valore={impostata?.restituzione ?? restituzione}
+        dimensione="adimensionale"
+        vincolo="frazione"
+        onCambia={(v) => scrivi((_m, c) => (c.restituzione = v))}
+      />
       {impostata && (
         <button
           type="button"

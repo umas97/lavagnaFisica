@@ -12,7 +12,9 @@ import { Avvisi } from './Avvisi';
 import { BannerPwa } from './BannerPwa';
 import { BarraStrumenti } from './BarraStrumenti';
 import { BarraSuperiore, type Finestra } from './BarraSuperiore';
+import { ParametriScena } from './ParametriScena';
 import { ControlliSimulazione, DomandaSimulazione } from './ControlliSimulazione';
+import { PannelloSimulazione } from './PannelloSimulazione';
 import { attivaPresentazione } from './comandi';
 import comuni from './comuni.module.css';
 import { CondividiLink } from './CondividiLink';
@@ -48,7 +50,10 @@ export function App() {
       {!presentazione && <BarraSuperiore apri={setFinestra} />}
       <main className={stili.principale}>
         <BarraStrumenti />
-        <LavagnaCanvas />
+        <div className={stili.colonna}>
+          <LavagnaCanvas />
+          <PannelloSimulazione />
+        </div>
         {!presentazione && <Ispettore />}
       </main>
       {presentazione && (
@@ -69,6 +74,7 @@ export function App() {
       <LeMieLavagne aperta={finestra === 'lavagne'} onChiudi={chiudi} />
       <Esempi aperta={finestra === 'esempi'} onChiudi={chiudi} />
       <CondividiLink aperta={finestra === 'link'} onChiudi={chiudi} />
+      <ParametriScena aperta={finestra === 'scena'} onChiudi={chiudi} />
       <ElencoScorciatoie aperta={finestra === 'scorciatoie'} onChiudi={chiudi} />
       <Impostazioni aperta={finestra === 'impostazioni'} tema={tema} onTema={cambiaTema} onChiudi={chiudi} />
       <DomandaSimulazione />

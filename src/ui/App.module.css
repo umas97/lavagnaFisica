@@ -12,6 +12,15 @@
   min-height: 0;
 }
 
+/* The board and, under it, the panel of energy and graphs */
+.colonna {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
 /* Presentation mode: a single, always visible way out (SPEC §10.1) */
 .esci {
   position: fixed;

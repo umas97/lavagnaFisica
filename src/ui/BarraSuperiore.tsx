@@ -13,7 +13,7 @@ import comuni from './comuni.module.css';
 import { ControlliSimulazione } from './ControlliSimulazione';
 import { Icona } from './Icona';
 
-export type Finestra = 'lavagne' | 'esempi' | 'link' | 'impostazioni' | 'scorciatoie';
+export type Finestra = 'lavagne' | 'esempi' | 'link' | 'impostazioni' | 'scorciatoie' | 'scena';
 
 interface VoceMenu {
   readonly chiave: ChiaveTesto;
@@ -103,7 +103,8 @@ export function BarraSuperiore({ apri }: { readonly apri: (f: Finestra) => void 
     { chiave: 'menu.salvaConNome', azione: () => void salva(true) },
     { chiave: 'menu.link', azione: () => apri('link') },
     { chiave: 'menu.esportaPng', azione: () => void esportaPng() },
-    { chiave: 'menu.presentazione', azione: () => attivaPresentazione(true), separa: true },
+    { chiave: 'menu.scena', azione: () => apri('scena'), separa: true },
+    { chiave: 'menu.presentazione', azione: () => attivaPresentazione(true) },
     { chiave: 'menu.scorciatoie', azione: () => apri('scorciatoie') },
     { chiave: 'barra.impostazioni', azione: () => apri('impostazioni') },
   ];

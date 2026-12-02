@@ -1,7 +1,7 @@
 // Inspector fields of links and applied forces (SPEC §6.3, §6.4).
 import type { Collegamento } from '../fisica/modello/collegamenti';
 import { t } from '../i18n';
-import { CampoNome, Numero } from './campiIspettore';
+import { cambia, CampoNome, Numero, Spunta } from './campiIspettore';
 import stili from './Ispettore.module.css';
 
 export function CampiCollegamento({ o }: { readonly o: Collegamento }) {
@@ -77,6 +77,42 @@ export function CampiCollegamento({ o }: { readonly o: Collegamento }) {
             dimensione="angolo"
             scrivi={(b, v) => void (b.tipo === 'forza' && (b.angolo = v))}
           />
+          <Spunta
+            etichetta={t('ispettore.aGradini')}
+            valore={o.intervallo !== undefined}
+            onCambia={(v) =>
+              cambia(id, (b) => {
+                if (b.tipo !== 'forza') return;
+                if (v) b.intervallo = { da: 0, a: 1 };
+                else delete b.intervallo;
+              })
+            }
+          />
+          {o.intervallo && (
+            <div className={stili.coppia}>
+              <Numero
+                id={id}
+                chiave="ispettore.da"
+                valore={o.intervallo.da}
+                dimensione="tempo"
+                vincolo="nonNegativo"
+                scrivi={(b, v) => {
+                  if (b.tipo !== 'forza' || !b.intervallo) return;
+                  // the window never becomes empty: the end moves along keeping its length
+                  const durata = b.intervallo.a === null ? null : b.intervallo.a - b.intervallo.da;
+                  b.intervallo = { da: v, a: durata === null ? null : v + durata };
+                }}
+              />
+              <Numero
+                id={id}
+                chiave="ispettore.a"
+                valore={o.intervallo.a ?? o.intervallo.da}
+                dimensione="tempo"
+                vincolo={{ min: o.intervallo.da, max: Infinity }}
+                scrivi={(b, v) => void (b.tipo === 'forza' && b.intervallo && (b.intervallo.a = v))}
+              />
+            </div>
+          )}
         </>
       );
   }

@@ -8,7 +8,13 @@ import type { Dimensione } from '../formato/unita';
 import { t, type ChiaveTesto } from '../i18n';
 import stili from './Ispettore.module.css';
 
-export type Vincolo = 'positivo' | 'nonNegativo' | { readonly min: number; readonly max: number } | null;
+export type Vincolo =
+  | 'positivo'
+  | 'nonNegativo'
+  /** 0 ≤ v ≤ 1 (a coefficient of restitution). */
+  | 'frazione'
+  | { readonly min: number; readonly max: number }
+  | null;
 
 /**
  * The value as it appears in the field: up to 6 significant digits, without the trailing zeros
@@ -25,6 +31,7 @@ export function testoPerCampo(valore: number, dimensione: Dimensione): string {
 function controlla(valore: number, vincolo: Vincolo): ChiaveTesto | null {
   if (vincolo === 'positivo' && !(valore > 0)) return 'campo.errore.positivo';
   if (vincolo === 'nonNegativo' && !(valore >= 0)) return 'campo.errore.nonNegativo';
+  if (vincolo === 'frazione' && !(valore >= 0 && valore <= 1)) return 'campo.errore.frazione';
   if (vincolo && typeof vincolo === 'object' && !(valore > vincolo.min && valore < vincolo.max))
     return 'campo.errore.intervallo';
   return null;

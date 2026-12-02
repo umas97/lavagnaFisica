@@ -10,7 +10,7 @@ Diario della Lavagna di Fisica: fasi, decisioni, test, misure. La specifica è
 | 0 — Impalcatura           | **chiusa** (2026-12-01) | collaudo dell'insegnante superato |
 | 1 — Lavagna infinita      | **da collaudare**       | controlli e test verdi, misure ok |
 | 2 — Solutore esatto       | **da collaudare**       | test verdi; colori approvati      |
-| 3 — Simulazione nel tempo | **in corso**            | motore e comandi fatti; grafici…  |
+| 3 — Simulazione nel tempo | **in corso**            | manca: esempi, misura §17         |
 | 4 — Corpo rigido          | da fare                 |                                   |
 | 5 — Esercizi              | da fare                 |                                   |
 | 6 — Campi                 | da fare                 |                                   |
@@ -250,6 +250,7 @@ Numerate; quelle della specifica (§4, «Decisioni prese») non si ripetono qui.
 | 25–28 — determinismo, fps, deriva, tunnel        | `tests/unit/fisica/simulazione.test.ts`                                                                                     | ✅    |
 | eventi nel tempo (decisioni 49–53)               | `tests/unit/fisica/simulazione-eventi.test.ts`                                                                              | ✅    |
 | 39 — avvia/pausa/ricomincia, cursore del tempo   | `tests/e2e/simulazione.spec.ts`                                                                                             | ✅    |
+| scia, energia, grafici, CSV, parametri scena     | `tests/unit/fisica/registro.test.ts`; `tests/e2e/simulazione.spec.ts`                                                       | ✅    |
 | 31 — file della versione 2                       | `tests/unit/documento-file.test.ts`, `tests/fixtures/v2-atwood.lavagna`                                                     | ✅    |
 | 46 — agganci alle superfici, calamita            | `tests/unit/agganci-superfici.test.ts`; `tests/e2e/fisica.spec.ts`                                                          | ✅    |
 | 48 — ispettore chiuso sul telefono               | `tests/e2e/lavagna.spec.ts`                                                                                                 | ✅    |
@@ -397,6 +398,21 @@ Macchina: PC di sviluppo del §3.1.
     La cronologia registra un fotogramma per frame (7200, cioè 120 s a 60 Hz) in forma compatta
     (`src/fisica/simulazione/registro.ts`); ripartire da un istante passato tronca il futuro. Se
     il motore non sta nei 10 ms per frame la simulazione rallenta invece di saltare passi.
+
+58. **Velocità iniziale** nell'ispettore di ogni corpo libero (§7.4), come modulo e direzione
+    (stessa convenzione degli angoli delle forze); è parte della scena, quindi del file.
+59. **Scia** (§8.4): un punto per ogni fotogramma registrato, sbiadito verso il passato; con la
+    stroboscopia, punti pieni ogni 0,1 s di tempo simulato. Pulsanti nella tavolozza.
+60. **Pannello sotto la lavagna** con due schede (§8.4): barre dell'energia (una scala sola che
+    durante una simulazione cresce soltanto; U_el solo con molle, W_F solo con forze) e grafico
+    nel tempo con uPlot caricato alla prima apertura (fino a 5 grandezze, un asse per unità,
+    linea dell'istante, clic per spostare il cursore, CSV con punto decimale). Le accelerazioni
+    dei grafici vengono dal solutore esatto, mai da differenze finite.
+61. **Parametri della scena** in una finestra dal menu: g con Terra 9,81 / Luna 1,62 / Marte 3,71 /
+    assente 0, quota zero dell'energia potenziale, restituzione e (0–1), resistenza del mezzo
+    (nessuna, lineare b, quadratica c). La restituzione si può cambiare per una coppia di oggetti
+    nell'ispettore della coppia; la forza a gradini ha la spunta «Agisce solo per un intervallo»
+    con «Da» e «A» (spostando «Da» la durata resta).
 
 ## Domande aperte per l'insegnante
 
