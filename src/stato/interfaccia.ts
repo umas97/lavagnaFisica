@@ -33,6 +33,8 @@ export interface StatoInterfaccia {
   readonly mostraForze: boolean;
   readonly mostraRisultante: boolean;
   readonly mostraAccelerazioni: boolean;
+  /** Arrow scales kept as they are, so arrows stay proportional to their quantity (SPEC §8.2). */
+  readonly bloccaScala: boolean;
   /** Trail of the trajectory during a simulation (on at start, decision 54), with dots. */
   readonly mostraScia: boolean;
   readonly stroboscopia: boolean;
@@ -66,6 +68,7 @@ export const useInterfaccia = create<StatoInterfaccia>()((set) => ({
   mostraForze: true,
   mostraRisultante: false,
   mostraAccelerazioni: true,
+  bloccaScala: true,
   mostraScia: true,
   stroboscopia: false,
   pannello: null,

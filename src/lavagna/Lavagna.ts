@@ -220,6 +220,7 @@ export class Lavagna implements Contesto {
         forze: ui.mostraForze,
         risultante: ui.mostraRisultante,
         accelerazioni: ui.mostraAccelerazioni,
+        scalaBloccata: ui.bloccaScala ? useDocumento.getState().id : null,
       },
       selezione: new Set(ui.selezione),
       rettangolo: this.rettangolo,

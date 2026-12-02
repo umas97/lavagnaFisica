@@ -122,6 +122,7 @@ export const it = {
   'strumento.forze': 'Mostra le forze',
   'strumento.risultante': 'Mostra la risultante',
   'strumento.accelerazioni': 'Mostra le accelerazioni',
+  'strumento.bloccaScala': 'Blocca la scala delle frecce',
   'strumento.scia': 'Mostra la scia della traiettoria',
   'strumento.stroboscopia': 'Punti ogni 0,1 s sulla scia (stroboscopia)',
 

@@ -30,6 +30,7 @@ const PERCORSI = {
   forze: 'M9 9h6v6H9zM12 9V2M12 2l-3 3M12 2l3 3M12 15v7M12 22l-3-3M12 22l3-3',
   risultante: 'M5 19L19 5M19 5h-7M19 5v7M3 17L17 3',
   accelerazione: 'M3 12h14M17 12l-4-4M17 12l-4 4M21 7v10',
+  lucchetto: 'M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 017 0V11M12 15v2',
   scia: 'M3 20c4-1 6-5 8-9s5-6 10-7M18 2l3 2-2 3',
   stroboscopia:
     'M4 19.5a1.5 1.5 0 110 .01M9 14a1.5 1.5 0 110 .01M14 9.5a1.5 1.5 0 110 .01M20 5.5a1.5 1.5 0 110 .01',

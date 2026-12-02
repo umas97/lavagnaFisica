@@ -266,13 +266,15 @@ export interface OpzioniGrandezze {
   readonly forze: boolean;
   readonly risultante: boolean;
   readonly accelerazioni: boolean;
+  /** Locked arrow scales: the document id they belong to, or null for automatic scales. */
+  readonly scalaBloccata: string | null;
 }
 
 /** Force and acceleration arrows of the solution, and their legend. */
 export function disegnaGrandezze(p: Pennello, scena: Scena, sol: Soluzione, o: OpzioniGrandezze): void {
   const { camera, colori } = p;
   const quadretto = griglia(camera.scala).passo * camera.scala;
-  const scale = scaleFrecce(sol);
+  const scale = scaleFrecce(sol, o.scalaBloccata);
   const pxN = quadretto / scale.forza;
   ricordaScala(pxN);
   if (!sol.valida) return;
@@ -369,12 +371,18 @@ export function disegnaGrandezze(p: Pennello, scena: Scena, sol: Soluzione, o: O
       }
     }
   }
-  legenda(p, forze ? scale.forza : null, accelerazioni ? scale.accelerazione : null);
+  legenda(
+    p,
+    forze ? scale.forza : null,
+    accelerazioni ? scale.accelerazione : null,
+    o.scalaBloccata !== null,
+  );
 }
 
 /** «1 quadretto = 10 N», always visible when there are arrows (SPEC §8.2). */
-function legenda(p: Pennello, forza: number | null, acc: number | null): void {
+function legenda(p: Pennello, forza: number | null, acc: number | null, fissa: boolean): void {
   const righe: string[] = [];
+  if (fissa && (forza !== null || acc !== null)) righe.push('scala fissa');
   if (forza !== null) righe.push(`1 quadretto = ${formatta(forza, 'forza').testo}`);
   if (acc !== null) righe.push(`1 quadretto = ${formatta(acc, 'accelerazione').testo}`);
   if (righe.length === 0) return;

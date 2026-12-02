@@ -194,6 +194,12 @@ export function BarraStrumenti() {
           onClick={() => ui.imposta({ mostraAccelerazioni: !ui.mostraAccelerazioni })}
         />
         <Pulsante
+          icona="lucchetto"
+          etichetta={t('strumento.bloccaScala')}
+          premuto={ui.bloccaScala}
+          onClick={() => ui.imposta({ bloccaScala: !ui.bloccaScala })}
+        />
+        <Pulsante
           icona="scia"
           etichetta={t('strumento.scia')}
           premuto={ui.mostraScia}

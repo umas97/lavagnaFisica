@@ -462,6 +462,13 @@ Macchina: PC di sviluppo del §3.1.
 65. **Misure §17 della simulazione con la GPU** (`tests/e2e/prestazioni-simulazione.spec.ts`):
     il PC di sviluppo disegna con la GPU, Chromium headless altrimenti no. Scena: 20 dischi in una
     scatola che si urtano (`tests/bench/venti-dischi.ts`).
+66. **Scala delle frecce fissa per default** (§8.2): la scala automatica va a gradini 1‑2‑5, e una freccia
+    poteva allungarsi mentre la grandezza calava (piano inclinato: a 17,8° la legenda passa da
+    2 a 1 m/s² per quadretto), e uno studente non legge il cambio di scala. Il lucchetto nella barra,
+    acceso all'avvio, tiene le scale di forze e accelerazioni del primo disegno; una grandezza ancora
+    tutta nulla si fissa al primo valore diverso da zero. La legenda dice «scala fissa». Cambiare un
+    valore (angolo, massa) tiene la scala; aggiungere o togliere un corpo, aprire un'altra lavagna o
+    spegnere il lucchetto la ricalcola. Non si salva nel file (stato dell'interfaccia).
 
 ## Domande aperte per l'insegnante
 

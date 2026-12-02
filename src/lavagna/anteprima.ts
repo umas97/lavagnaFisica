@@ -49,7 +49,7 @@ export function immagine(
     grigliaVisibile: o.griglia,
     spessore: 1,
     barraDiScala: o.griglia,
-    grandezze: { forze: false, risultante: false, accelerazioni: false },
+    grandezze: { forze: false, risultante: false, accelerazioni: false, scalaBloccata: null },
   });
   return new Promise((ok) => canvas.toBlob((b) => ok(b ?? undefined), 'image/png'));
 }
