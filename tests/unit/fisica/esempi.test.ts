@@ -11,13 +11,18 @@ import { indice } from '../../../src/fisica/geometria/agganci';
 import { percorsoFune } from '../../../src/fisica/geometria/fune';
 import { isCorpo, riferimenti, type Oggetto, type Scena } from '../../../src/fisica/modello/scena';
 import { risolvi } from '../../../src/fisica/risolvi';
+import { energie } from '../../../src/fisica/simulazione/energia';
+import { avanza, DT_LABORATORIO } from '../../../src/fisica/simulazione/passo';
+import { statoIniziale } from '../../../src/fisica/simulazione/stato';
 import { riquadro, unisciRiquadri } from '../../../src/lavagna/forme';
 import {
   al,
   blocco,
   carrucola,
+  disco,
   forza,
   fune,
+  molla,
   piano,
   punto,
   ruvido,
@@ -69,6 +74,9 @@ function normalizza(s: Scena): Scena {
         };
       case 'carrucola':
         return { ...n, centro: ag(n.centro) };
+      case 'molla':
+      case 'asta_rigida':
+        return { ...n, a: ag(n.a), b: ag(n.b) };
       case 'forza':
         return { ...n, corpo: id(n.corpo) };
       default:
@@ -83,7 +91,10 @@ function normalizza(s: Scena): Scena {
   return { ...s, oggetti: tese, prossimoId: oggetti.length + 1, ...(coppie ? { coppie } : {}) };
 }
 
-function documento(titolo: string, s: Scena): Documento {
+type Camera = Documento['vista']['camera'];
+
+/** The view frames the objects, or the region given (a moving body leaves its starting box). */
+function documento(titolo: string, s: Scena, camera?: Camera): Documento {
   const sc = normalizza(s);
   const r = unisciRiquadri(sc.oggetti.map((o) => riquadro(o, 100, sc.oggetti)))!;
   const larghezza = Math.max(r.max.x - r.min.x, (r.max.y - r.min.y) * 1.6) * 1.5;
@@ -91,7 +102,9 @@ function documento(titolo: string, s: Scena): Documento {
   return {
     ...base,
     scena: sc,
-    vista: { camera: { centro: { x: (r.min.x + r.max.x) / 2, y: (r.min.y + r.max.y) / 2 }, larghezza } },
+    vista: {
+      camera: camera ?? { centro: { x: (r.min.x + r.max.x) / 2, y: (r.min.y + r.max.y) / 2 }, larghezza },
+    },
   };
 }
 
@@ -103,7 +116,7 @@ const tavolo = (materiale = ruvido(0, 0)): Oggetto[] => [
   fune('f', al('A'), al('B'), [{ carrucola: 'c', antiorario: false }], 1),
 ];
 
-export const ESEMPI: readonly { file: string; titolo: string; scena: Scena }[] = [
+export const ESEMPI: readonly { file: string; titolo: string; scena: Scena; camera?: Camera }[] = [
   {
     file: '01-corpo-sul-piano',
     titolo: 'Corpo fermo su un piano orizzontale',
@@ -176,6 +189,46 @@ export const ESEMPI: readonly { file: string; titolo: string; scena: Scena }[] =
     ]),
   },
   {
+    file: '10-molla-verticale',
+    titolo: 'Massa appesa a una molla',
+    scena: scena([
+      disco('A', 0.5, { x: 0, y: 0.55 }, 0.06),
+      blocco('S', 1, { x: 0, y: 1.6 }, 0.8, 0.1, 0, true),
+      molla('m', 'S', { x: 0, y: -0.05 }, 'A', 20, 0.5),
+    ]),
+  },
+  {
+    file: '11-pendolo',
+    titolo: 'Pendolo semplice',
+    scena: scena([
+      disco('A', 0.5, { x: Math.sin(Math.PI / 6), y: 1.5 - Math.cos(Math.PI / 6) }, 0.05),
+      blocco('S', 1, { x: 0, y: 1.55 }, 0.6, 0.1, 0, true),
+      fune('f', { corpo: 'S', punto: { x: 0, y: -0.05 } }, al('A'), [], 1),
+    ]),
+  },
+  {
+    file: '12-proiettile',
+    titolo: 'Lancio di un proiettile',
+    scena: scena([
+      suolo(),
+      disco('A', 0.2, { x: 0, y: 0.05 }, 0.05, {
+        x: 6 * Math.cos(Math.PI / 4),
+        y: 6 * Math.sin(Math.PI / 4),
+      }),
+    ]),
+    camera: { centro: { x: 1.9, y: 0.8 }, larghezza: 5.5 },
+  },
+  {
+    file: '13-urto-tra-dischi',
+    titolo: 'Urto elastico tra due dischi',
+    scena: scena([
+      suolo(),
+      disco('A', 1, { x: -1, y: 0.1 }, 0.1, { x: 1.5, y: 0 }),
+      disco('B', 1, { x: 0.5, y: 0.1 }, 0.1),
+    ]),
+    camera: { centro: { x: 0.2, y: 0.4 }, larghezza: 4 },
+  },
+  {
     file: '15-trave-su-tre-appoggi',
     titolo: 'Trave su tre appoggi (iperstatica)',
     scena: scena([
@@ -199,19 +252,36 @@ export const ESEMPI: readonly { file: string; titolo: string; scena: Scena }[] =
 describe('esempi/ (SPEC §18.1)', () => {
   for (const e of ESEMPI) {
     it(e.file, () => {
-      const doc = documento(e.titolo, e.scena);
+      const doc = documento(e.titolo, e.scena, e.camera);
       const testo = serializza(doc);
       const percorso = resolve(import.meta.dirname, '../../../esempi', `${e.file}.lavagna`);
       if (process.env.SCRIVI_ESEMPI) writeFileSync(percorso, testo);
       expect(existsSync(percorso), 'esempio mancante: SCRIVI_ESEMPI=1').toBe(true);
       expect(readFileSync(percorso, 'utf8')).toBe(testo);
       const letto = leggiDocumento(testo);
-      expect(letto.ok).toBe(true);
+      expect(letto.ok, JSON.stringify(letto).slice(0, 400)).toBe(true);
       const sol = risolvi(doc.scena);
       expect(sol.valida).toBe(true);
       expect(sol.avvisi.filter((a) => a.tipo === 'compenetrazione' || a.tipo === 'non_risolto')).toEqual([]);
       for (const o of doc.scena.oggetti)
         for (const r of riferimenti(o)) expect(doc.scena.oggetti.some((x) => x.id === r)).toBe(true);
+    });
+  }
+});
+
+describe('esempi/ nel tempo (18.1.10–13)', () => {
+  for (const e of ESEMPI.filter((x) => /^1[0-3]-/.test(x.file))) {
+    it(`${e.file}: 3 s senza avvisi, energia conservata`, () => {
+      const doc = documento(e.titolo, e.scena, e.camera);
+      const s0 = statoIniziale(doc.scena);
+      const r = avanza(s0, 3000, DT_LABORATORIO);
+      expect(r.fine.esito.ok).toBe(true);
+      const e0 = energie(s0).totale;
+      const e1 = energie(r.stato).totale;
+      expect(Math.abs(e1 - e0)).toBeLessThan(1e-3 * Math.max(Math.abs(e0), 1));
+      expect(
+        r.stato.scena.oggetti.filter(isCorpo).some((c) => c.velocita.x !== 0 || c.velocita.y !== 0),
+      ).toBe(true);
     });
   }
 });

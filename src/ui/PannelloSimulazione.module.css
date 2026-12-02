@@ -43,6 +43,9 @@
 
 .corpo {
   overflow: auto;
+  /* a scrollbar that comes and goes would change the graph's width, which resizes the graph,
+     which can bring the scrollbar back: the room for it is always kept */
+  scrollbar-gutter: stable;
   padding: calc(var(--spacing) * 3);
 }
 
@@ -121,7 +124,9 @@
 }
 
 .area {
+  min-width: 0;
   min-height: 180px;
+  overflow: hidden;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--color-ink);

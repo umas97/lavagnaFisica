@@ -51,8 +51,7 @@ Ogni dipendenza di runtime va motivata qui (SPEC §4). Pesi misurati sul bundle 
 | `immer`                                                    | modifiche al documento e patch per annulla/ripeti                                           | 5,6 KB                       | MIT     |
 | `valibot`                                                  | validazione dei file e dei link (schema compreso)                                           | 3,3 KB                       | MIT     |
 | `katex`                                                    | equazioni con i numeri nei pannelli, caricato alla prima formula (non nel bundle iniziale)  | 78 KB + CSS 8 KB, a parte    | MIT     |
-
-uPlot arriverà con la Fase 3 (grafici), anch'esso caricato solo quando serve.
+| `uplot`                                                    | grafici nel tempo della simulazione, caricato alla prima apertura del grafico               | 22 KB + CSS 0,7 KB, a parte  | MIT     |
 
 I font sono file a parte (woff2) che la licenza OFL permette di distribuire insieme a software GPL;
 il browser li scarica una volta e il service worker li tiene in cache.

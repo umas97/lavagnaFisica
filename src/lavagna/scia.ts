@@ -1,10 +1,9 @@
 // Trail of the trajectory (SPEC §8.4): the positions of the moving bodies from the start of the
 // recording to the instant on screen, and optionally a dot at regular intervals of simulated time
-// («stroboscopia»). Read from the recording of the simulation; drawn under the objects.
+// («stroboscopia»). Read from the recording of the simulation; drawn under the objects. Drawn
+// every frame while simulating, so it reads the recording directly, without building points.
 import { isCorpo } from '../fisica/modello/scena';
-import type { Vec2 } from '../fisica/modello/vettore';
 import type { Registro } from '../fisica/simulazione/registro';
-import { mondoASchermo, type Camera } from './camera';
 import type { Pennello } from './disegnoOggetti';
 
 /** Interval between the dots of the stroboscopic trail, s of simulated time. */
@@ -13,64 +12,127 @@ export const INTERVALLO_STROBO = 0.1;
 const MAX_PUNTI = 2000;
 
 export interface Scia {
-  /** One polyline per moving body, world coordinates. */
-  readonly tracce: readonly (readonly Vec2[])[];
-  /** Dots at regular intervals, world coordinates (empty without the stroboscopic option). */
-  readonly punti: readonly Vec2[];
+  readonly registro: Registro;
+  /** Last frame of the trail (the instant on screen). */
+  readonly ultimo: number;
+  /** Frames between two points of the line. */
+  readonly passo: number;
+  /** Places of the bodies in the recording (movable wedges leave no trail). */
+  readonly posti: readonly number[];
+  /** Frames of the stroboscopic dots (empty without the option). */
+  readonly strobo: readonly number[];
 }
 
-export function sciaDi(registro: Registro, tempo: number, strobo: boolean): Scia {
+export function sciaDi(registro: Registro, tempo: number, strobo: boolean): Scia | null {
   const ultimo = registro.cerca(tempo);
-  if (ultimo < 1) return { tracce: [], punti: [] };
-  const corpi = registro.ids.filter((id) => {
+  if (ultimo < 1) return null;
+  const posti: number[] = [];
+  for (const id of registro.ids) {
     const o = registro.iniziale.oggetti.find((x) => x.id === id);
-    return o !== undefined && isCorpo(o);
-  });
-  const passo = Math.max(1, Math.ceil(ultimo / MAX_PUNTI));
-  const tracce = corpi.map((id) => {
-    const t: Vec2[] = [];
-    for (let i = 0; i < ultimo; i += passo) t.push(registro.posizione(i, id)!);
-    t.push(registro.posizione(ultimo, id)!);
-    return t;
-  });
-  const punti: Vec2[] = [];
+    const k = registro.postoDi(id);
+    if (o && isCorpo(o) && k !== undefined) posti.push(k);
+  }
+  const fotogrammi: number[] = [];
   if (strobo) {
     // the frame closest to each multiple of the interval
     const t0 = registro.tempo(0);
-    for (let k = Math.ceil(t0 / INTERVALLO_STROBO); k * INTERVALLO_STROBO <= tempo + 1e-9; k++) {
-      const i = registro.cerca(k * INTERVALLO_STROBO + 1e-9);
-      for (const id of corpi) punti.push(registro.posizione(i, id)!);
-    }
+    for (let k = Math.ceil(t0 / INTERVALLO_STROBO); k * INTERVALLO_STROBO <= tempo + 1e-9; k++)
+      fotogrammi.push(registro.cerca(k * INTERVALLO_STROBO + 1e-9));
   }
-  return { tracce, punti };
+  return { registro, ultimo, passo: Math.max(1, Math.ceil(ultimo / MAX_PUNTI)), posti, strobo: fotogrammi };
 }
 
-export function disegnaScia(p: Pennello, scia: Scia, camera: Camera, colore: string): void {
-  const { ctx } = p;
-  ctx.save();
-  ctx.strokeStyle = colore;
-  ctx.globalAlpha = 0.55;
-  ctx.lineWidth = 1.5 * p.spessore;
-  ctx.lineJoin = 'round';
-  ctx.setLineDash([]);
-  ctx.beginPath();
-  for (const traccia of scia.tracce) {
-    traccia.forEach((q, i) => {
-      const v = mondoASchermo(camera, q);
-      if (i === 0) ctx.moveTo(v.x, v.y);
-      else ctx.lineTo(v.x, v.y);
-    });
+const ALFA_LINEA = 0.55;
+const ALFA_PUNTI = 0.9;
+
+/**
+ * Draws a trail. The line grows by a few segments a frame while thousands are already on screen:
+ * what is drawn stays on a canvas of its own, and only the new segments are added. It starts over
+ * when the view, the size, the colours or the recording change, or the time goes back.
+ */
+export class CacheScia {
+  private tela: HTMLCanvasElement | null = null;
+  private chiave = '';
+  private registro: Registro | null = null;
+  /** Time of the last frame already on the cached canvas, −∞ when empty. */
+  private tempoFino = -Infinity;
+
+  disegna(p: Pennello, scia: Scia, colore: string): void {
+    const { ctx, camera } = p;
+    const { registro: r, ultimo, passo } = scia;
+    const larghezza = ctx.canvas.width;
+    const altezza = ctx.canvas.height;
+    const dpr = larghezza / Math.max(1, camera.larghezza);
+    const sx = (x: number) => camera.larghezza / 2 + (x - camera.centro.x) * camera.scala;
+    const sy = (y: number) => camera.altezza / 2 - (y - camera.centro.y) * camera.scala;
+    const chiave = [
+      camera.centro.x,
+      camera.centro.y,
+      camera.scala,
+      larghezza,
+      altezza,
+      colore,
+      p.spessore,
+    ].join();
+    const tempoUltimo = r.tempo(ultimo);
+    if (chiave !== this.chiave || r !== this.registro || tempoUltimo < this.tempoFino || !this.tela) {
+      this.tela ??= document.createElement('canvas');
+      this.tela.width = larghezza;
+      this.tela.height = altezza;
+      this.chiave = chiave;
+      this.registro = r;
+      this.tempoFino = -Infinity;
+    }
+    const tela = this.tela;
+    const c = tela.getContext('2d')!;
+    // the new segments, on the cached canvas, opaque (the transparency goes on when it is drawn)
+    const da = this.tempoFino === -Infinity ? 0 : r.cerca(this.tempoFino);
+    let fino = da;
+    while (fino + passo <= ultimo) fino += passo;
+    if (fino > da) {
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.strokeStyle = colore;
+      c.lineWidth = 1.5 * p.spessore;
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+      c.beginPath();
+      for (const k of scia.posti) {
+        c.moveTo(sx(r.x(da, k)), sy(r.y(da, k)));
+        for (let i = da + passo; i <= fino; i += passo) c.lineTo(sx(r.x(i, k)), sy(r.y(i, k)));
+      }
+      c.stroke();
+      this.tempoFino = r.tempo(fino);
+    }
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = ALFA_LINEA;
+    ctx.drawImage(tela, 0, 0);
+    ctx.restore();
+    // the last piece, up to the instant on screen, and the stroboscopic dots
+    ctx.save();
+    ctx.strokeStyle = colore;
+    ctx.globalAlpha = ALFA_LINEA;
+    ctx.lineWidth = 1.5 * p.spessore;
+    ctx.lineCap = 'round';
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    for (const k of scia.posti) {
+      ctx.moveTo(sx(r.x(fino, k)), sy(r.y(fino, k)));
+      ctx.lineTo(sx(r.x(ultimo, k)), sy(r.y(ultimo, k)));
+    }
+    ctx.stroke();
+    ctx.globalAlpha = ALFA_PUNTI;
+    ctx.fillStyle = colore;
+    ctx.beginPath();
+    const raggio = 3 * p.spessore;
+    for (const i of scia.strobo)
+      for (const k of scia.posti) {
+        const x = sx(r.x(i, k));
+        const y = sy(r.y(i, k));
+        ctx.moveTo(x + raggio, y);
+        ctx.arc(x, y, raggio, 0, 2 * Math.PI);
+      }
+    ctx.fill();
+    ctx.restore();
   }
-  ctx.stroke();
-  ctx.globalAlpha = 0.9;
-  ctx.fillStyle = colore;
-  ctx.beginPath();
-  const r = 3 * p.spessore;
-  for (const q of scia.punti) {
-    const v = mondoASchermo(camera, q);
-    ctx.moveTo(v.x + r, v.y);
-    ctx.arc(v.x, v.y, r, 0, 2 * Math.PI);
-  }
-  ctx.fill();
-  ctx.restore();
 }

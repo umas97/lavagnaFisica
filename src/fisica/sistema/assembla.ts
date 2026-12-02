@@ -108,6 +108,12 @@ export interface Istante {
    * (after a step), not a scene built wrong.
    */
   readonly simulazione?: boolean;
+  /**
+   * Keys of the ropes and contacts active at the start of a step, while it is projected: a hair
+   * of slack or of parting speed in them is the integrator's error on a curved path (~h³), not a
+   * rope going slack or bodies coming apart, which the solver's modes show.
+   */
+  readonly tenuti?: ReadonlySet<string>;
 }
 
 export function assembla(scena: Scena, istante: Istante = { t: 0 }): Sistema {
@@ -265,7 +271,8 @@ export function assembla(scena: Scena, istante: Istante = { t: 0 }): Sistema {
         problemi.push({ tipo: 'fune_troppo_corta', oggetti: [o.id] });
         continue;
       }
-      if (f.lunghezza < o.lunghezza - tollL) {
+      const tenuta = istante.tenuti?.has(`f:${o.id}`) ?? false;
+      if (!tenuta && f.lunghezza < o.lunghezza - tollL) {
         problemi.push({ tipo: 'fune_allentata', oggetti: [o.id] });
         continue;
       }
@@ -284,7 +291,7 @@ export function assembla(scena: Scena, istante: Istante = { t: 0 }): Sistema {
         tratti.push({ u: t.u, da, a });
       }
       // a rope already going slack (its ends approaching) cannot pull
-      if (prodV(r) > epsV) {
+      if (!tenuta && prodV(r) > epsV) {
         problemi.push({ tipo: 'fune_allentata', oggetti: [o.id] });
         continue;
       }
@@ -298,9 +305,23 @@ export function assembla(scena: Scena, istante: Istante = { t: 0 }): Sistema {
   // contacts: each movable thing against the surfaces and against the other bodies
   const fisse = superfici(oggetti);
   const contatti: { a: Mobile; altro: string; b: Mobile | null; sagoma: Sagoma; materiale: Materiale }[] = [];
+  // boxes that do not even come close cannot touch: such pairs are not even considered
+  const margine = 2 * tollGap;
+  type Riquadro = { min: Vec2; max: Vec2 } | null;
+  const lontani = (ra: Riquadro, rb: Riquadro) =>
+    ra !== null &&
+    rb !== null &&
+    (ra.min.x > rb.max.x + margine ||
+      rb.min.x > ra.max.x + margine ||
+      ra.min.y > rb.max.y + margine ||
+      rb.min.y > ra.max.y + margine);
+  const riquadriMobili = mobili.map((m) => riquadroSagoma(m.sagoma));
+  const riquadriFisse = fisse.map((f) => riquadroSagoma(f.sagoma));
   mobili.forEach((a, i) => {
     if (a.dof < 0) return;
-    for (const s of fisse) {
+    const ra = riquadriMobili[i]!;
+    fisse.forEach((s, f) => {
+      if (lontani(ra, riquadriFisse[f]!)) return;
       contatti.push({
         a,
         altro: s.id,
@@ -308,9 +329,10 @@ export function assembla(scena: Scena, istante: Istante = { t: 0 }): Sistema {
         sagoma: s.sagoma,
         materiale: materialeCoppia(scena, a.id, s.id, s.materiale),
       });
-    }
+    });
     mobili.forEach((b, j) => {
       if (j === i || (b.dof >= 0 && j < i)) return;
+      if (lontani(ra, riquadriMobili[j]!)) return;
       const superficie = materialeMobile.get(b.id) ?? materialeMobile.get(a.id) ?? null;
       contatti.push({
         a,
@@ -321,26 +343,7 @@ export function assembla(scena: Scena, istante: Istante = { t: 0 }): Sistema {
       });
     });
   });
-  // boxes that do not even come close cannot touch: skip the separating-axis test
-  const riquadri = new Map<Sagoma, { min: Vec2; max: Vec2 } | null>();
-  const box = (s: Sagoma) => {
-    if (!riquadri.has(s)) riquadri.set(s, riquadroSagoma(s));
-    return riquadri.get(s)!;
-  };
-  const margine = 2 * tollGap;
   for (const k of contatti) {
-    const ra = box(k.a.sagoma);
-    const rb = box(k.sagoma);
-    if (
-      ra &&
-      rb &&
-      (ra.min.x > rb.max.x + margine ||
-        rb.min.x > ra.max.x + margine ||
-        ra.min.y > rb.max.y + margine ||
-        rb.min.y > ra.max.y + margine)
-    ) {
-      continue;
-    }
     const g = contatto(k.a.sagoma, k.sagoma);
     if (!g || g.gap > tollGap) continue;
     if (g.gap < -1e-4 * scalaLunghezza)
@@ -352,7 +355,7 @@ export function assembla(scena: Scena, istante: Istante = { t: 0 }): Sistema {
     metti(jn, k.a.id, n);
     metti(jn, bId, n, -1);
     // bodies already separating cannot push each other
-    if (prodV(jn) > epsV) continue;
+    if (prodV(jn) > epsV && !istante.tenuti?.has(`c:${k.a.id}|${k.altro}`)) continue;
     const vr = { x: k.a.velocita.x - vel(bId).x, y: k.a.velocita.y - vel(bId).y };
     let c = 0;
     if (g.radiale && g.radiale.d > 0) {

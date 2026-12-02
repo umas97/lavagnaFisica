@@ -303,6 +303,11 @@ export function risolviIstante(p: Problema): Esito {
   let ok = true;
   let residuo = 0;
   for (const g of gruppi.values()) {
+    // a free body: a = F/m, nothing to search
+    if (g.vincoli.length === 0) {
+      for (const i of g.dof) accelerazione[i] = p.massaInversa[i]! * p.forze[i]!;
+      continue;
+    }
     const sotto: Problema = {
       massaInversa: g.dof.map((i) => p.massaInversa[i]!),
       forze: g.dof.map((i) => p.forze[i]!),

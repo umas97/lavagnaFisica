@@ -25,6 +25,8 @@ test('test 38: piano inclinato e blocco, N e P nell’ispettore con i valori giu
 });
 
 test('test 45: ogni esempio si apre senza errori in console', async ({ page }) => {
+  // sixteen boards, one after the other: slow browsers under a full parallel run need the time
+  test.setTimeout(90_000);
   const errori = raccogliErrori(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Menu' }).click();
@@ -32,7 +34,7 @@ test('test 45: ogni esempio si apre senza errori in console', async ({ page }) =
   const dialogo = page.getByRole('dialog', { name: 'Esempi' });
   const titoli = await dialogo.getByRole('button').allTextContents();
   const esempi = titoli.filter((x) => x !== 'Chiudi');
-  expect(esempi.length).toBeGreaterThanOrEqual(12);
+  expect(esempi.length).toBeGreaterThanOrEqual(16);
   await page.getByRole('button', { name: 'Chiudi' }).click();
   for (const titolo of esempi) {
     await page.getByRole('button', { name: 'Menu' }).click();

@@ -10,7 +10,7 @@ Diario della Lavagna di Fisica: fasi, decisioni, test, misure. La specifica è
 | 0 — Impalcatura           | **chiusa** (2026-12-01) | collaudo dell'insegnante superato |
 | 1 — Lavagna infinita      | **da collaudare**       | controlli e test verdi, misure ok |
 | 2 — Solutore esatto       | **da collaudare**       | test verdi; colori approvati      |
-| 3 — Simulazione nel tempo | **in corso**            | manca: esempi, misura §17         |
+| 3 — Simulazione nel tempo | **da collaudare**       | test verdi, misure §17 ok         |
 | 4 — Corpo rigido          | da fare                 |                                   |
 | 5 — Esercizi              | da fare                 |                                   |
 | 6 — Campi                 | da fare                 |                                   |
@@ -115,6 +115,28 @@ Diario della Lavagna di Fisica: fasi, decisioni, test, misure. La specifica è
 - Punti di contatto veri nelle frecce: fino alla Fase 4 tutte le forze partono dal baricentro, e
   sulla trave a tre appoggi le tre normali si sovrappongono (hanno «?» perché indeterminate).
 - Colori delle forze nel tema scuro e sul proiettore: da provare con l'insegnante (§8.2, §22).
+
+### Fase 3 — cosa c'è
+
+- **Motore nel tempo** (`src/fisica/simulazione/`, puro): Velocity Verlet a passo fisso di 1 ms con
+  le accelerazioni del solutore esatto; eventi (cambi dell'insieme dei vincoli) localizzati per
+  bisezione, gli urti direttamente sulla geometria della parabola del passo (`impatto.ts`);
+  proiezione dei vincoli pesata sulle masse; urti con restituzione per scena e per coppia, anche
+  simultanei (culla di Newton); strattone anelastico della fune; forze a gradini; resistenza del
+  mezzo lineare o quadratica; bilancio d'energia con dissipata e lavoro delle forze.
+- **Comandi**: avvia/pausa (Spazio), ricomincia (R), cursore del tempo sulla cronologia di 7200
+  fotogrammi, velocità ×0,1–×4; una modifica durante la simulazione chiede se ripartire da qui.
+- **Lavagna e pannelli**: scia (con stroboscopia) disegnata in cache; velocità iniziale
+  nell'ispettore; pannello sotto la lavagna con barre dell'energia e grafici nel tempo (uPlot, CSV);
+  finestra «Parametri della scena» (g con i preset, quota zero, restituzione, mezzo).
+- **Esempi**: 16 scene, con molla, pendolo, proiettile e urto tra dischi (18.1.10–13).
+
+### Fase 3 — non fatto
+
+- Grafico della traiettoria y(x) e frecce della velocità sulla lavagna (proposti, non nel §19).
+- Simbolo e colore della resistenza del mezzo: provvisori (domanda aperta).
+- Le misure con la CPU rallentata ×4 valgono con la GPU: Chromium senza GPU rasterizza la lavagna
+  in software e scende a 21 fps (vedi Misure).
 
 ### Fase 0 — collaudo con l'insegnante (SPEC §23)
 
@@ -228,59 +250,70 @@ Numerate; quelle della specifica (§4, «Decisioni prese») non si ripetono qui.
 
 ## Test
 
-| Test                                             | Dove                                                                                                                        | Stato |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ----- |
-| 34 — formattazione                               | `tests/unit/formatta.test.ts`                                                                                               | ✅    |
-| 35 — lettura dei valori digitati                 | `tests/unit/leggi.test.ts`                                                                                                  | ✅    |
-| 30 — confine di `src/fisica/`                    | `tests/unit/confine-fisica.test.ts`                                                                                         | ✅    |
-| 41 — offline dopo la prima visita (pagina vuota) | `tests/e2e/pwa.spec.ts`                                                                                                     | ✅    |
-| 31 — file ↔ scena senza perdite, migrazioni      | `tests/unit/documento-file.test.ts`                                                                                         | ✅    |
-| 32 — link andata e ritorno, 20 oggetti < 2000    | `tests/unit/documento-link.test.ts` (1430 caratteri; l'esercizio arriva con la Fase 5)                                      | ✅    |
-| 33 — file non valido o futuro                    | `tests/unit/documento-file.test.ts`                                                                                         | ✅    |
-| 37 — annulla/ripeti                              | `tests/unit/cronologia.test.ts`                                                                                             | ✅    |
-| 40 — salvataggio automatico                      | `tests/e2e/lavagna.spec.ts`                                                                                                 | ✅    |
-| 43 — gesti touch (pan, pinch, trascinamento)     | `tests/e2e/lavagna.spec.ts`                                                                                                 | ✅    |
-| 18.1.1–9, 14, 15, 24 — casi del libro            | `tests/unit/fisica/casi-libro.test.ts` (tolleranza relativa 1e-9)                                                           | ✅    |
-| 29 — residuo; vincoli incompatibili              | `tests/unit/fisica/casi-libro.test.ts`                                                                                      | ✅    |
-| 38 — piano inclinato e blocco nell'ispettore     | `tests/e2e/fisica.spec.ts`                                                                                                  | ✅    |
-| 45 — ogni esempio si apre senza errori           | `tests/e2e/fisica.spec.ts` (anticipato dalla Fase 3)                                                                        | ✅    |
-| 31 — file della versione 1 (cuneo, piano fisso)  | `tests/unit/documento-file.test.ts`, `tests/fixtures/v1-*.lavagna`                                                          | ✅    |
-| 45 — i corpi appoggiati seguono                  | `tests/unit/trasporta.test.ts`; `tests/e2e/fisica.spec.ts`                                                                  | ✅    |
-| 18.1.10–13 — molla, pendolo, proiettile, urti    | `tests/unit/fisica/simulazione.test.ts`                                                                                     | ✅    |
-| 25–28 — determinismo, fps, deriva, tunnel        | `tests/unit/fisica/simulazione.test.ts`                                                                                     | ✅    |
-| eventi nel tempo (decisioni 49–53)               | `tests/unit/fisica/simulazione-eventi.test.ts`                                                                              | ✅    |
-| 39 — avvia/pausa/ricomincia, cursore del tempo   | `tests/e2e/simulazione.spec.ts`                                                                                             | ✅    |
-| scia, energia, grafici, CSV, parametri scena     | `tests/unit/fisica/registro.test.ts`; `tests/e2e/simulazione.spec.ts`                                                       | ✅    |
-| 31 — file della versione 2                       | `tests/unit/documento-file.test.ts`, `tests/fixtures/v2-atwood.lavagna`                                                     | ✅    |
-| 46 — agganci alle superfici, calamita            | `tests/unit/agganci-superfici.test.ts`; `tests/e2e/fisica.spec.ts`                                                          | ✅    |
-| 48 — ispettore chiuso sul telefono               | `tests/e2e/lavagna.spec.ts`                                                                                                 | ✅    |
-| decisioni 36–42                                  | `equazioni`, `documento-file`, `oggetti-lavagna`, `altezza-ispettore` (unit); `lavagna.spec`, `fisica.spec` (e2e)           | ✅    |
-| altri della Fase 2                               | esempi aggiornati e risolti, etichette, equazioni, formattazione con esattezza                                              | ✅    |
-| altri della Fase 1                               | camera e griglia, oggetti e maniglie (unit); tavolozza e ispettore, link, le mie lavagne, menu contestuale, testo (e2e)     | ✅    |
-| altri della Fase 0                               | token dei temi, header, i18n, esattezza; avvio senza errori sotto la CSP, tema, avviso per i vecchi browser, manifest, font | ✅    |
+| Test                                              | Dove                                                                                                                        | Stato |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ----- |
+| 34 — formattazione                                | `tests/unit/formatta.test.ts`                                                                                               | ✅    |
+| 35 — lettura dei valori digitati                  | `tests/unit/leggi.test.ts`                                                                                                  | ✅    |
+| 30 — confine di `src/fisica/`                     | `tests/unit/confine-fisica.test.ts`                                                                                         | ✅    |
+| 41 — offline dopo la prima visita (pagina vuota)  | `tests/e2e/pwa.spec.ts`                                                                                                     | ✅    |
+| 31 — file ↔ scena senza perdite, migrazioni       | `tests/unit/documento-file.test.ts`                                                                                         | ✅    |
+| 32 — link andata e ritorno, 20 oggetti < 2000     | `tests/unit/documento-link.test.ts` (1430 caratteri; l'esercizio arriva con la Fase 5)                                      | ✅    |
+| 33 — file non valido o futuro                     | `tests/unit/documento-file.test.ts`                                                                                         | ✅    |
+| 37 — annulla/ripeti                               | `tests/unit/cronologia.test.ts`                                                                                             | ✅    |
+| 40 — salvataggio automatico                       | `tests/e2e/lavagna.spec.ts`                                                                                                 | ✅    |
+| 43 — gesti touch (pan, pinch, trascinamento)      | `tests/e2e/lavagna.spec.ts`                                                                                                 | ✅    |
+| 18.1.1–9, 14, 15, 24 — casi del libro             | `tests/unit/fisica/casi-libro.test.ts` (tolleranza relativa 1e-9)                                                           | ✅    |
+| 29 — residuo; vincoli incompatibili               | `tests/unit/fisica/casi-libro.test.ts`                                                                                      | ✅    |
+| 38 — piano inclinato e blocco nell'ispettore      | `tests/e2e/fisica.spec.ts`                                                                                                  | ✅    |
+| 45 — ogni esempio si apre senza errori            | `tests/e2e/fisica.spec.ts` (anticipato dalla Fase 3)                                                                        | ✅    |
+| 31 — file della versione 1 (cuneo, piano fisso)   | `tests/unit/documento-file.test.ts`, `tests/fixtures/v1-*.lavagna`                                                          | ✅    |
+| 45 — i corpi appoggiati seguono                   | `tests/unit/trasporta.test.ts`; `tests/e2e/fisica.spec.ts`                                                                  | ✅    |
+| 18.1.10–13 — molla, pendolo, proiettile, urti     | `tests/unit/fisica/simulazione.test.ts`                                                                                     | ✅    |
+| 25–28 — determinismo, fps, deriva, tunnel         | `tests/unit/fisica/simulazione.test.ts`                                                                                     | ✅    |
+| eventi nel tempo (decisioni 49–53)                | `tests/unit/fisica/simulazione-eventi.test.ts`                                                                              | ✅    |
+| 39 — avvia/pausa/ricomincia, cursore del tempo    | `tests/e2e/simulazione.spec.ts`                                                                                             | ✅    |
+| scia, energia, grafici, CSV, parametri scena      | `tests/unit/fisica/registro.test.ts`; `tests/e2e/simulazione.spec.ts`                                                       | ✅    |
+| 18.1.10–13 come esempi, 3 s di simulazione        | `tests/unit/fisica/esempi.test.ts`                                                                                          | ✅    |
+| fune tesa sul pendolo a 90° (nessun evento finto) | `tests/unit/fisica/simulazione-eventi.test.ts`                                                                              | ✅    |
+| §17 simulazione: 20 corpi, CPU ×4, memoria        | `tests/e2e/prestazioni-simulazione.spec.ts`, `tests/bench/simulazione.test.ts` (`npm run misure`)                           | ✅    |
+| 31 — file della versione 2                        | `tests/unit/documento-file.test.ts`, `tests/fixtures/v2-atwood.lavagna`                                                     | ✅    |
+| 46 — agganci alle superfici, calamita             | `tests/unit/agganci-superfici.test.ts`; `tests/e2e/fisica.spec.ts`                                                          | ✅    |
+| 48 — ispettore chiuso sul telefono                | `tests/e2e/lavagna.spec.ts`                                                                                                 | ✅    |
+| decisioni 36–42                                   | `equazioni`, `documento-file`, `oggetti-lavagna`, `altezza-ispettore` (unit); `lavagna.spec`, `fisica.spec` (e2e)           | ✅    |
+| altri della Fase 2                                | esempi aggiornati e risolti, etichette, equazioni, formattazione con esattezza                                              | ✅    |
+| altri della Fase 1                                | camera e griglia, oggetti e maniglie (unit); tavolozza e ispettore, link, le mie lavagne, menu contestuale, testo (e2e)     | ✅    |
+| altri della Fase 0                                | token dei temi, header, i18n, esattezza; avvio senza errori sotto la CSP, tema, avviso per i vecchi browser, manifest, font | ✅    |
 
 ## Misure
 
 Macchina: PC di sviluppo del §3.1.
 
-| Data       | Misura                         | Valore                                                               |
-| ---------- | ------------------------------ | -------------------------------------------------------------------- |
-| 2026-12-01 | Bundle iniziale JS+CSS (gzip)  | 75,6 KB (JS 71,3 + CSS 2,1 + workbox-window 2,2) su 350 KB di budget |
-| 2026-12-01 | Precache del service worker    | 16 file, 263 KiB                                                     |
-| 2026-12-01 | Con i font                     | JS+CSS 76 KB gzip (+0,2 KB); woff2 49 KB; precache 19 file, 312 KiB  |
-| 2026-12-01 | Fase 1: bundle iniziale        | JS 108 KB + CSS 4,8 KB gzip (+ workbox-window 2,2) su 350 KB         |
-| 2026-12-01 | Fase 1: precache               | 19 file, 438 KiB                                                     |
-| 2026-12-01 | Pan con 200 oggetti in vista   | 58–59 fps (Chromium, 1920×1080); disegno 1,4 ms mediana, 2–4 ms p99  |
-| 2026-12-01 | Link di 20 oggetti             | 1430 caratteri (requisito: < 2000)                                   |
-| 2026-12-01 | Test (Fase 1)                  | 104 unitari; 60 e2e (20 × Chromium, Firefox, WebKit) + 1 misura      |
-| 2026-12-01 | Solutore, 20 corpi (§17)       | 0,54 ms mediana, 1,5 ms p99 (`npm run misure`; limiti 1 e 3 ms)      |
-| 2026-12-01 | Fase 2: bundle iniziale        | JS 129 KB + CSS 5,2 KB gzip; KaTeX a parte 78 + 8 KB                 |
-| 2026-12-01 | Pan 200 oggetti, frecce spente | 54–57 fps (Fase 1: 58–59); disegno 1,5 ms mediana, 2–3 ms p99        |
-| 2026-12-01 | Pan 200 oggetti con le forze   | 45–47 fps (§17 sandbox: ≥ 30); disegno 4 ms mediana, 8–10 ms p99     |
-| 2026-12-01 | Test (Fase 2)                  | 141 unitari; 66 e2e (22 × Chromium, Firefox, WebKit) + 3 misure      |
-| 2026-12-01 | Test (domande chiuse)          | 155 unitari; 78 e2e (26 × Chromium, Firefox, WebKit) + 3 misure      |
-| 2026-12-02 | Test (calamita, ispettore)     | 174 unitari; 87 e2e (29 × Chromium, Firefox, WebKit) + 3 misure      |
-| 2026-12-02 | Passo della simulazione        | ~0,1 ms per un pendolo o un blocco sul piano (16 passi = 1,7 ms)     |
+| Data       | Misura                          | Valore                                                               |
+| ---------- | ------------------------------- | -------------------------------------------------------------------- |
+| 2026-12-01 | Bundle iniziale JS+CSS (gzip)   | 75,6 KB (JS 71,3 + CSS 2,1 + workbox-window 2,2) su 350 KB di budget |
+| 2026-12-01 | Precache del service worker     | 16 file, 263 KiB                                                     |
+| 2026-12-01 | Con i font                      | JS+CSS 76 KB gzip (+0,2 KB); woff2 49 KB; precache 19 file, 312 KiB  |
+| 2026-12-01 | Fase 1: bundle iniziale         | JS 108 KB + CSS 4,8 KB gzip (+ workbox-window 2,2) su 350 KB         |
+| 2026-12-01 | Fase 1: precache                | 19 file, 438 KiB                                                     |
+| 2026-12-01 | Pan con 200 oggetti in vista    | 58–59 fps (Chromium, 1920×1080); disegno 1,4 ms mediana, 2–4 ms p99  |
+| 2026-12-01 | Link di 20 oggetti              | 1430 caratteri (requisito: < 2000)                                   |
+| 2026-12-01 | Test (Fase 1)                   | 104 unitari; 60 e2e (20 × Chromium, Firefox, WebKit) + 1 misura      |
+| 2026-12-01 | Solutore, 20 corpi (§17)        | 0,54 ms mediana, 1,5 ms p99 (`npm run misure`; limiti 1 e 3 ms)      |
+| 2026-12-01 | Fase 2: bundle iniziale         | JS 129 KB + CSS 5,2 KB gzip; KaTeX a parte 78 + 8 KB                 |
+| 2026-12-01 | Pan 200 oggetti, frecce spente  | 54–57 fps (Fase 1: 58–59); disegno 1,5 ms mediana, 2–3 ms p99        |
+| 2026-12-01 | Pan 200 oggetti con le forze    | 45–47 fps (§17 sandbox: ≥ 30); disegno 4 ms mediana, 8–10 ms p99     |
+| 2026-12-01 | Test (Fase 2)                   | 141 unitari; 66 e2e (22 × Chromium, Firefox, WebKit) + 3 misure      |
+| 2026-12-01 | Test (domande chiuse)           | 155 unitari; 78 e2e (26 × Chromium, Firefox, WebKit) + 3 misure      |
+| 2026-12-02 | Test (calamita, ispettore)      | 174 unitari; 87 e2e (29 × Chromium, Firefox, WebKit) + 3 misure      |
+| 2026-12-02 | Passo della simulazione         | ~0,1 ms per un pendolo o un blocco sul piano (16 passi = 1,7 ms)     |
+| 2026-12-02 | Fase 3: bundle iniziale         | JS 145,5 KB + CSS 6,0 KB gzip; uPlot a parte 22,2 + 0,7 KB           |
+| 2026-12-02 | Fase 3: precache                | 42 file, 1162 KiB (font, esempi, KaTeX e uPlot compresi)             |
+| 2026-12-02 | Motore, 20 dischi in scatola    | 152 ms per secondo simulato (mediana), 361 il peggiore; limite 600   |
+| 2026-12-02 | Simulazione + disegno, 20 corpi | 60 fps, p99 16,8 ms (1920×1080, scia accesa); §17: 60 fps            |
+| 2026-12-02 | Idem con la CPU ×4              | 51–55 fps con la GPU (§17: ≥ 30); 21 fps senza GPU (raster software) |
+| 2026-12-02 | Memoria a cronologia piena      | 6,94 MB → 7,07 MB dopo altri 60 s (§17: stabile)                     |
+| 2026-12-02 | Solutore, 20 corpi (§17)        | 0,54–0,58 ms mediana, 1,5–1,7 ms p99                                 |
+| 2026-12-02 | Test (Fase 3)                   | 211 unitari; 99 e2e (33 × Chromium, Firefox, WebKit) + 6 misure      |
 
 35. **Domande della Fase 1 e 2 chiuse** con l'insegnante (2026-12-01):
     - **Valori predefiniti** degli oggetti e dei collegamenti confermati (`src/stato/nuoviOggetti.ts`),
@@ -413,6 +446,22 @@ Macchina: PC di sviluppo del §3.1.
     (nessuna, lineare b, quadratica c). La restituzione si può cambiare per una coppia di oggetti
     nell'ispettore della coppia; la forza a gradini ha la spunta «Agisce solo per un intervallo»
     con «Da» e «A» (spostando «Da» la durata resta).
+
+62. **Urti localizzati sulla geometria** (§7.4): dentro un passo i corpi seguono la parabola delle
+    accelerazioni d'inizio passo, quindi l'istante del contatto è lo zero dello spessore lungo
+    quella parabola (`src/fisica/simulazione/impatto.ts`), poi un solo passo fino a lì; la
+    bisezione resta per gli altri eventi. Un vincolo che non c'era a inizio passo non agisce dentro
+    il passo. Con 20 dischi che si urtano gli assemblaggi per passo scendono da 12 a 3,7.
+63. **Fune tesa su un percorso curvo**: prima di cercare eventi, se lo stato previsto sembra
+    cambiare, lo si riporta sui vincoli attivi a inizio passo (che l'assemblaggio di quella
+    proiezione non scarta): l'errore dell'integratore (~h³) non è un allentamento; un allentamento
+    vero si vede dal segno della tensione.
+64. **Scia in cache**: la parte già tracciata resta su una tela fuori schermo e si aggiungono solo
+    i segmenti nuovi; si ridisegna tutto quando cambiano vista, dimensioni, colori o registro, o
+    quando il tempo torna indietro.
+65. **Misure §17 della simulazione con la GPU** (`tests/e2e/prestazioni-simulazione.spec.ts`):
+    il PC di sviluppo disegna con la GPU, Chromium headless altrimenti no. Scena: 20 dischi in una
+    scatola che si urtano (`tests/bench/venti-dischi.ts`).
 
 ## Domande aperte per l'insegnante
 

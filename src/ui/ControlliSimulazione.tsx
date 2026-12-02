@@ -55,7 +55,8 @@ export function ControlliSimulazione() {
         aria-valuetext={orologio(tempo)}
         min={inizio}
         max={Math.max(fine, inizio + 1e-3)}
-        step={0.001}
+        // any value: the frames are not on a grid, and the end must reach the last one
+        step="any"
         value={tempo}
         disabled={fase === 'ferma'}
         onChange={(e) => sim.vaiA(Number(e.target.value))}

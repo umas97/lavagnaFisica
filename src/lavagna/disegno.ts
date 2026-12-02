@@ -17,7 +17,6 @@ import {
 import { riquadro } from './forme';
 import { barraDiScala, eForte, griglia, linee } from './griglia';
 import { maniglie } from './maniglie';
-import { disegnaScia, type Scia } from './scia';
 
 export interface Sovrapposizioni {
   readonly selezione: ReadonlySet<string>;
@@ -41,7 +40,8 @@ export interface Sovrapposizioni {
   readonly soluzione?: Soluzione;
   readonly grandezze: OpzioniGrandezze;
   /** Trail of the simulation, drawn under the objects. */
-  readonly scia?: Scia | null;
+  /** Draws the trail of the trajectory (it keeps what it drew: see CacheScia). */
+  readonly scia?: ((p: Pennello, colore: string) => void) | null;
 }
 
 function disegnaGriglia(p: Pennello): void {
@@ -156,7 +156,7 @@ export function disegnaLavagna(
   ctx.fillStyle = colori.fondo;
   ctx.fillRect(0, 0, camera.larghezza, camera.altezza);
   if (s.grigliaVisibile) disegnaGriglia(p);
-  if (s.scia) disegnaScia(p, s.scia, camera, colori.inchiostroTenue);
+  if (s.scia) s.scia(p, colori.inchiostroTenue);
 
   for (const o of scena.oggetti) {
     if (o.tipo === 'forza') continue;

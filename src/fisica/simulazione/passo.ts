@@ -15,6 +15,7 @@
 import type { Vec2 } from '../modello/vettore';
 import { assembla, type Sistema } from '../sistema/assembla';
 import { risolviIstante, type Esito, type Modo } from '../solutore/istantaneo';
+import { istanteContatto } from './impatto';
 import { proietta } from './proiezione';
 import { conVettori, istante, vettori, type StatoSimulazione } from './stato';
 import { ciSonoUrti, risolviUrti, type Urto } from './urti';
@@ -25,6 +26,8 @@ export const DT_LABORATORIO = 1e-3;
 const PRECISIONE_EVENTO = 1e-9;
 /** At most this many events inside one step; past it the step just ends (no Zeno loops). */
 const MAX_EVENTI = 16;
+/** Guesses of an impact's instant from the geometry before falling back to bisection. */
+const MAX_STIME = 3;
 /** A body moves at most this fraction of its size per sub-step. */
 const FRAZIONE_SPOSTAMENTO = 0.25;
 
@@ -89,16 +92,26 @@ function integra(s: StatoSimulazione, tFine: number, inizio: Valutazione): Integ
   const a0 = inizio.esito.accelerazione;
   const q1 = q.map((x, i) => x + v[i]! * h + 0.5 * a0[i]! * h * h);
   const vp = v.map((x, i) => x + a0[i]! * h);
-  const previsto = conVettori(s, inizio.sis, q1, vp, tFine);
+  const noti = modiPerChiave(inizio);
+  let previsto = conVettori(s, inizio.sis, q1, vp, tFine);
   // forces switch only at step boundaries: inside the step they are as at its start
-  const meta = valuta(previsto, s.t);
-  const stessiVincoli = !cambiato(inizio, meta);
+  let meta = valuta(previsto, s.t);
+  if (cambiato(inizio, meta)) {
+    // on a curved path the prediction is off by ~h³ (a taut rope a hair short, its ends a hair
+    // apart), which is not an event: put back on the constraints active at the start, a real
+    // event still shows in the solver's modes
+    previsto = proietta(previsto, noti);
+    meta = valuta(previsto, s.t);
+  }
+  // a constraint that was not there at the start (a contact just reached, touching) does not act
+  // inside the step: its impact comes after it
+  const stessiVincoli =
+    !cambiato(inizio, meta) && meta.sis.chiavi.every((c, k) => noti.has(c) || meta.esito.modi[k] === 0);
   const a1 = stessiVincoli ? meta.esito.accelerazione : a0;
   const v1 = v.map((x, i) => x + 0.5 * (a0[i]! + a1[i]!) * h);
   const grezzo = conVettori(previsto, meta.sis, q1, v1);
   // modes of the constraints that existed at the start of the step
   // (a contact that was not there is an impact to resolve, never something to project away)
-  const noti = modiPerChiave(inizio);
   const modi = stessiVincoli
     ? new Map([...modiPerChiave(meta)].filter(([chiave]) => noti.has(chiave)))
     : noti;
@@ -205,10 +218,27 @@ export function avanzaFino(s: StatoSimulazione, tFine: number, inizio?: Valutazi
       ({ s: cur, v: ini } = dopoUrti(r.stato, r.fine, urti));
       continue;
     }
-    // bisection: the first end time at which the set of constraints changes
+    // an impact is located on the geometry first: the sub-step ends at the touch, where nothing
+    // has changed yet and the impact is resolved (a few guesses, as the projection may differ)
     let basso = cur.t;
     let alto = limite;
     let primo = r;
+    let arrivo: Integrato | null = null;
+    for (let stima = 0; stima < MAX_STIME && !arrivo; stima++) {
+      const t = istanteContatto(cur, ini, primo.fine, alto);
+      if (t === null || !(t > basso && t < alto)) break;
+      const prova = integra(cur, t, ini);
+      if (cambiato(ini, prova.fine)) {
+        alto = t;
+        primo = prova;
+      } else arrivo = prova;
+    }
+    if (arrivo) {
+      eventi++;
+      ({ s: cur, v: ini } = dopoUrti(arrivo.stato, arrivo.fine, urti));
+      continue;
+    }
+    // otherwise bisection: the first end time at which the set of constraints changes
     while (alto - basso > PRECISIONE_EVENTO * DT_LABORATORIO) {
       const medio = 0.5 * (basso + alto);
       const prova = integra(cur, medio, ini);

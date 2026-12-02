@@ -1,0 +1,99 @@
+{
+  "formato": "lavagna-fisica",
+  "versione": 3,
+  "metadati": {
+    "titolo": "Pendolo semplice",
+    "creato": "2026-12-01T12:00:00.000Z",
+    "modificato": "2026-12-01T12:00:00.000Z"
+  },
+  "scena": {
+    "oggetti": [
+      {
+        "id": "o1",
+        "nome": "A",
+        "tipo": "disco",
+        "massa": 0.5,
+        "carica": 0,
+        "fisso": false,
+        "rotazioneBloccata": true,
+        "inerziaManuale": null,
+        "posizione": {
+          "x": 0.49999999999999994,
+          "y": 0.6339745962155613
+        },
+        "angolo": 0,
+        "velocita": {
+          "x": 0,
+          "y": 0
+        },
+        "velocitaAngolare": 0,
+        "raggio": 0.05,
+        "distribuzione": "piena"
+      },
+      {
+        "id": "o2",
+        "nome": "B",
+        "massa": 1,
+        "carica": 0,
+        "fisso": true,
+        "rotazioneBloccata": true,
+        "inerziaManuale": null,
+        "posizione": {
+          "x": 0,
+          "y": 1.55
+        },
+        "angolo": 0,
+        "velocita": {
+          "x": 0,
+          "y": 0
+        },
+        "velocitaAngolare": 0,
+        "tipo": "blocco",
+        "larghezza": 0.6,
+        "altezza": 0.1
+      },
+      {
+        "tipo": "fune",
+        "id": "o3",
+        "nome": "Fune 1",
+        "a": {
+          "corpo": "o2",
+          "punto": {
+            "x": 0,
+            "y": -0.05
+          }
+        },
+        "b": {
+          "corpo": "o1",
+          "punto": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "percorso": [],
+        "lunghezza": 1
+      }
+    ],
+    "parametri": {
+      "scala": "laboratorio",
+      "g": 9.81,
+      "quotaZeroPotenziale": 0,
+      "assiPiano": "giu",
+      "restituzione": 1,
+      "mezzo": {
+        "tipo": "nessuno",
+        "coefficiente": 0
+      }
+    },
+    "prossimoId": 4
+  },
+  "vista": {
+    "camera": {
+      "centro": {
+        "x": 0.12499999999999997,
+        "y": 1.0919872981077807
+      },
+      "larghezza": 2.4384609690826533
+    }
+  }
+}

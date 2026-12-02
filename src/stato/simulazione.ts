@@ -142,7 +142,9 @@ export const useSimulazione = create<StatoSimulazioneUi>()((set, get) => {
       if (!registro || registro.length === 0) return;
       cancelAnimationFrame(richiesta);
       richiesta = 0;
-      const s = registro.stato(registro.cerca(t));
+      // the slider gives the time back rounded (0.5670000000000001 comes back as 0.567): a hair of
+      // tolerance, far below a step, so its end is the last frame
+      const s = registro.stato(registro.cerca(t + 1e-9));
       valutazione = null;
       set({ fase: 'in_pausa', corrente: s, fotogramma: get().fotogramma + 1 });
     },

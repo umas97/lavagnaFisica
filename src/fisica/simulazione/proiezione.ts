@@ -39,8 +39,11 @@ function correzione(w: readonly number[], j: readonly (readonly number[])[], e: 
  * sliding velocity.
  */
 export function proietta(s: StatoSimulazione, modi: ReadonlyMap<string, Modo>): StatoSimulazione {
+  if (modi.size === 0) return s;
+  const tenuti = new Set([...modi].filter(([, m]) => m !== 0).map(([k]) => k));
+  const assembla_ = (x: StatoSimulazione) => assembla(x.scena, { ...istante(x), tenuti });
   let stato = s;
-  let sis = assembla(stato.scena, istante(stato));
+  let sis = assembla_(stato);
   for (let giro = 0; giro < 6; giro++) {
     const righe = daImporre(sis, modi);
     const e = righe.map((k) => {
@@ -61,7 +64,7 @@ export function proietta(s: StatoSimulazione, modi: ReadonlyMap<string, Modo>): 
       q.map((x, i) => x + dq[i]!),
       v,
     );
-    sis = assembla(stato.scena, istante(stato));
+    sis = assembla_(stato);
   }
 
   const righe: (readonly number[])[] = [];

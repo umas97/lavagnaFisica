@@ -76,9 +76,22 @@ export async function frammento(documento: Documento): Promise<string> {
   return frammentoPerLink(await codificaLink(documento));
 }
 
-/** Waits until the board has handled resizes and drawn (two animation frames). */
+/**
+ * Waits until the board has handled resizes and drawn: its view (scale, centre) stays the same
+ * for two animation frames in a row (it fits a new size on the frame after the layout settles).
+ */
 export async function dueFotogrammi(page: Page): Promise<void> {
-  await page.evaluate(
-    () => new Promise<void>((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok()))),
-  );
+  await page.evaluate(async () => {
+    const el = document.querySelector<HTMLCanvasElement>('[data-testid="lavagna"]');
+    const vista = () => `${el?.dataset.scala} ${el?.dataset.centro} ${el?.width}x${el?.height}`;
+    const fotogramma = () => new Promise<void>((ok) => requestAnimationFrame(() => ok()));
+    let prima = vista();
+    let ferma = 0;
+    for (let i = 0; i < 20 && ferma < 2; i++) {
+      await fotogramma();
+      const ora = vista();
+      ferma = ora === prima ? ferma + 1 : 0;
+      prima = ora;
+    }
+  });
 }

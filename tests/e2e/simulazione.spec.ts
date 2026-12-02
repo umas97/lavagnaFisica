@@ -33,8 +33,8 @@ test('test 39: avvia, pausa, ricomincia; cursore del tempo indietro e avanti', a
   const cursore = page.getByLabel('Istante della simulazione');
   await cursore.fill(String(ferma / 2));
   await expect.poll(() => secondi(page)).toBeLessThan(ferma);
-  // the clock shows 2 decimals: ask for an instant past the rounding, the last frame comes back
-  await cursore.fill(String(ferma + 0.005));
+  // to the end of the recording: the last frame comes back
+  await cursore.press('End');
   await expect.poll(() => secondi(page)).toBe(ferma);
 
   // an edit while paused asks what to do; «Continua a guardare» changes nothing

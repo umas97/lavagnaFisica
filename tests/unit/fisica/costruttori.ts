@@ -112,6 +112,49 @@ export function fune(
   return { tipo: 'fune', id, nome: id, a, b, percorso, lunghezza };
 }
 
+export function disco(
+  id: string,
+  massa: number,
+  posizione: Vec2,
+  raggio: number,
+  velocita: Vec2 = { x: 0, y: 0 },
+): Corpo {
+  return {
+    id,
+    nome: id,
+    tipo: 'disco',
+    massa,
+    carica: 0,
+    fisso: false,
+    rotazioneBloccata: true,
+    inerziaManuale: null,
+    posizione,
+    angolo: 0,
+    velocita,
+    velocitaAngolare: 0,
+    raggio,
+    distribuzione: 'piena',
+  };
+}
+
+export const molla = (id: string, a: string | null, pa: Vec2, b: string, k: number, l0: number): Oggetto => ({
+  tipo: 'molla',
+  id,
+  nome: id,
+  k,
+  lunghezzaRiposo: l0,
+  a: { corpo: a, punto: pa },
+  b: { corpo: b, punto: { x: 0, y: 0 } },
+});
+export const asta = (id: string, perno: Vec2, b: string, l: number): Oggetto => ({
+  tipo: 'asta_rigida',
+  id,
+  nome: id,
+  lunghezza: l,
+  a: { corpo: null, punto: perno },
+  b: { corpo: b, punto: { x: 0, y: 0 } },
+});
+
 export function forza(id: string, corpo: string, modulo: number, angolo = 0): Oggetto {
   return { tipo: 'forza', id, nome: id, corpo, modulo, angolo };
 }

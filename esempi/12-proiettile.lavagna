@@ -1,0 +1,67 @@
+{
+  "formato": "lavagna-fisica",
+  "versione": 3,
+  "metadati": {
+    "titolo": "Lancio di un proiettile",
+    "creato": "2026-12-01T12:00:00.000Z",
+    "modificato": "2026-12-01T12:00:00.000Z"
+  },
+  "scena": {
+    "oggetti": [
+      {
+        "tipo": "suolo",
+        "id": "o1",
+        "nome": "Suolo 1",
+        "materiale": {
+          "muStatico": 0,
+          "muDinamico": 0,
+          "liscia": true
+        },
+        "quota": 0
+      },
+      {
+        "id": "o2",
+        "nome": "A",
+        "tipo": "disco",
+        "massa": 0.2,
+        "carica": 0,
+        "fisso": false,
+        "rotazioneBloccata": true,
+        "inerziaManuale": null,
+        "posizione": {
+          "x": 0,
+          "y": 0.05
+        },
+        "angolo": 0,
+        "velocita": {
+          "x": 4.242640687119286,
+          "y": 4.242640687119285
+        },
+        "velocitaAngolare": 0,
+        "raggio": 0.05,
+        "distribuzione": "piena"
+      }
+    ],
+    "parametri": {
+      "scala": "laboratorio",
+      "g": 9.81,
+      "quotaZeroPotenziale": 0,
+      "assiPiano": "giu",
+      "restituzione": 1,
+      "mezzo": {
+        "tipo": "nessuno",
+        "coefficiente": 0
+      }
+    },
+    "prossimoId": 3
+  },
+  "vista": {
+    "camera": {
+      "centro": {
+        "x": 1.9,
+        "y": 0.8
+      },
+      "larghezza": 5.5
+    }
+  }
+}

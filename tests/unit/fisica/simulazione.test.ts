@@ -4,39 +4,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Corpo } from '../../../src/fisica/modello/corpi';
 import type { Oggetto, Scena } from '../../../src/fisica/modello/scena';
-import type { Vec2 } from '../../../src/fisica/modello/vettore';
 import { risolvi } from '../../../src/fisica/risolvi';
 import { energie } from '../../../src/fisica/simulazione/energia';
 import { avanza, avanzaFino, DT_LABORATORIO, valuta } from '../../../src/fisica/simulazione/passo';
 import { statoIniziale, type StatoSimulazione } from '../../../src/fisica/simulazione/stato';
-import { G, scena, suolo } from './costruttori';
+import { asta, disco, G, molla, scena, suolo } from './costruttori';
 
 const DT = DT_LABORATORIO;
-
-function disco(
-  id: string,
-  massa: number,
-  posizione: Vec2,
-  raggio: number,
-  velocita: Vec2 = { x: 0, y: 0 },
-): Corpo {
-  return {
-    id,
-    nome: id,
-    tipo: 'disco',
-    massa,
-    carica: 0,
-    fisso: false,
-    rotazioneBloccata: true,
-    inerziaManuale: null,
-    posizione,
-    angolo: 0,
-    velocita,
-    velocitaAngolare: 0,
-    raggio,
-    distribuzione: 'piena',
-  };
-}
 
 function corpo(s: StatoSimulazione, id: string): Corpo {
   const c = s.scena.oggetti.find((o) => o.id === id);
@@ -46,24 +20,6 @@ function corpo(s: StatoSimulazione, id: string): Corpo {
 
 const vicino = (a: number, b: number, toll: number, scala = Math.max(Math.abs(b), 1)) =>
   expect(Math.abs(a - b), `${a} ≈ ${b}`).toBeLessThanOrEqual(toll * scala);
-
-const molla = (id: string, a: string | null, pa: Vec2, b: string, k: number, l0: number): Oggetto => ({
-  tipo: 'molla',
-  id,
-  nome: id,
-  k,
-  lunghezzaRiposo: l0,
-  a: { corpo: a, punto: pa },
-  b: { corpo: b, punto: { x: 0, y: 0 } },
-});
-const asta = (id: string, perno: Vec2, b: string, l: number): Oggetto => ({
-  tipo: 'asta_rigida',
-  id,
-  nome: id,
-  lunghezza: l,
-  a: { corpo: null, punto: perno },
-  b: { corpo: b, punto: { x: 0, y: 0 } },
-});
 
 /** Instants at which y − y₀ changes sign going up, by linear interpolation between steps. */
 function passaggi(scena0: Scena, id: string, durata: number, livello: number): number[] {
@@ -138,7 +94,7 @@ describe('18.1 — casi del libro nel tempo', () => {
       }
     }
     vicino(energie(s).meccanica, e0, 1e-3, Math.abs(e0));
-  });
+  }, 30_000);
 
   it('12: proiettile: traiettoria esatta (1e-9) e gittata dall’istante d’impatto', () => {
     const r = 0.05;

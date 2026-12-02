@@ -151,11 +151,22 @@ export function Grafico() {
       useSimulazione.getState().vaiA(g.posToVal(left, 'x'));
     };
     g.over.addEventListener('click', clic);
-    const osservatore = new ResizeObserver(() =>
-      g.setSize({ width: Math.max(200, el.clientWidth), height: 180 }),
-    );
+    // resized on the next frame, and only when the width really changed: resizing inside the
+    // notification changes the layout again (a «ResizeObserver loop» in some browsers)
+    let larghezza = g.width;
+    let attesa = 0;
+    const osservatore = new ResizeObserver(() => {
+      cancelAnimationFrame(attesa);
+      attesa = requestAnimationFrame(() => {
+        const nuova = Math.max(200, el.clientWidth);
+        if (nuova === larghezza) return;
+        larghezza = nuova;
+        g.setSize({ width: nuova, height: 180 });
+      });
+    });
     osservatore.observe(el);
     return () => {
+      cancelAnimationFrame(attesa);
       osservatore.disconnect();
       g.destroy();
       grafico.current = null;

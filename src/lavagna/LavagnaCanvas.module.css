@@ -7,6 +7,10 @@
 }
 
 .canvas {
+  /* out of the flow: its pixel size, set when the board is resized, never feeds back into the
+     layout (a percentage height in a flex item can fall back to it in WebKit) */
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;

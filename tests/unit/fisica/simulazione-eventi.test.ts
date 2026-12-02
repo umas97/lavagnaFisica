@@ -6,9 +6,9 @@ import type { Corpo } from '../../../src/fisica/modello/corpi';
 import type { Oggetto, ParametriScena } from '../../../src/fisica/modello/scena';
 import type { Vec2 } from '../../../src/fisica/modello/vettore';
 import { energie } from '../../../src/fisica/simulazione/energia';
-import { avanza, DT_LABORATORIO } from '../../../src/fisica/simulazione/passo';
+import { avanza, DT_LABORATORIO, valuta } from '../../../src/fisica/simulazione/passo';
 import { statoIniziale, type StatoSimulazione } from '../../../src/fisica/simulazione/stato';
-import { blocco, forza, G, piano, ruvido, scena, suolo, sulPiano } from './costruttori';
+import { al, blocco, disco, forza, fune, G, piano, ruvido, scena, suolo, sulPiano } from './costruttori';
 
 const DT = DT_LABORATORIO;
 const passi = (s: number) => Math.round(s / DT);
@@ -171,5 +171,27 @@ describe('eventi nel tempo', () => {
     const va = corpo(s, 'A').velocita;
     expect(va.x).toBeLessThan(0);
     vicino(4 * vc.x + 1 * va.x, 0, 1e-12);
+  });
+
+  it('pendolo con la fune a 90°: la fune resta tesa per tutta l’oscillazione, senza strattoni', () => {
+    // a taut rope on a curved path ends each step a hair short: that is not slack (an event,
+    // a bisection and a jerk at every step of the swing up), only a real loss of tension is
+    const s0 = statoIniziale(
+      scena([
+        disco('A', 0.5, { x: 1, y: 1.5 }, 0.05),
+        fune('f', { corpo: null, punto: { x: 0, y: 1.5 } }, al('A'), [], 1),
+      ]),
+    );
+    let s = s0;
+    let fine = valuta(s);
+    let eventi = 0;
+    for (let i = 0; i < 2500; i++) {
+      const r = avanza(s, 1, DT_LABORATORIO, fine);
+      if (!r.fine.sis.chiavi.includes('f:f')) eventi++;
+      s = r.stato;
+      fine = r.fine;
+    }
+    expect(eventi).toBe(0);
+    expect(Math.abs(energie(s).totale - energie(s0).totale)).toBeLessThan(1e-4 * G * 0.5);
   });
 });

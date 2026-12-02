@@ -80,8 +80,9 @@ test('test 40: ricaricando la pagina la lavagna è com’era', async ({ page }) 
   await page.reload();
   await expect(descrizione(page)).toHaveText('Sulla lavagna: Suolo 1, Blocco A.');
   await expect(titolo).toHaveValue('Esercizio del piano');
+  // the board fits its size on the frame after the layout settles
+  await expect.poll(async () => (await camera(page)).scala).toBeCloseTo(vista.scala, 9);
   const dopo = await camera(page);
-  expect(dopo.scala).toBeCloseTo(vista.scala, 9);
   expect(dopo.x).toBeCloseTo(vista.x, 6);
   expect(dopo.y).toBeCloseTo(vista.y, 6);
 });

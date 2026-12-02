@@ -1,10 +1,11 @@
 // Controller of the board canvas (SPEC §9): owns the camera, draws only when something changes
 // (one frame at most per animation frame), keeps the canvas sharp on high-density screens and
 // follows the theme. React hosts it in a single component (LavagnaCanvas.tsx).
+import type { Pennello } from './disegnoOggetti';
 import type { Vec2 } from '../fisica/modello/vettore';
 import { useDocumento } from '../stato/documento';
 import { registroAttivo, scenaVisibile, useSimulazione } from '../stato/simulazione';
-import { sciaDi } from './scia';
+import { CacheScia, sciaDi } from './scia';
 import { useInterfaccia } from '../stato/interfaccia';
 import { registraAnteprima } from '../stato/salvataggio';
 import { soluzioneVisibile } from '../stato/soluzione';
@@ -45,6 +46,7 @@ export class Lavagna implements Contesto {
   private vistaScritta: unknown = null;
   /** Time taken by the last frame, ms (read by the performance tests). */
   ultimoFrameMs = 0;
+  private readonly cacheScia = new CacheScia();
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     const ctx = canvas.getContext('2d');
@@ -207,7 +209,11 @@ export class Lavagna implements Contesto {
     const scena = scenaVisibile();
     const registro = registroAttivo();
     const corrente = useSimulazione.getState().corrente;
-    const scia = registro && corrente && ui.mostraScia ? sciaDi(registro, corrente.t, ui.stroboscopia) : null;
+    const datiScia =
+      registro && corrente && ui.mostraScia ? sciaDi(registro, corrente.t, ui.stroboscopia) : null;
+    const scia = datiScia
+      ? (p: Pennello, colore: string) => this.cacheScia.disegna(p, datiScia, colore)
+      : null;
     disegnaLavagna(this.ctx, this.cam, this.colori, scena, {
       soluzione: soluzioneVisibile(),
       grandezze: {

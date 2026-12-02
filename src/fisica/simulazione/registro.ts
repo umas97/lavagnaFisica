@@ -102,6 +102,19 @@ export class Registro {
     return basso;
   }
 
+  /** Index of a moving object in the frames, for `x` and `y` (no allocation: the trail reads many). */
+  postoDi(id: string): number | undefined {
+    return this.posto.get(id);
+  }
+
+  x(i: number, posto: number): number {
+    return this.dati[this.fisico(i) * this.ids.length * 4 + 4 * posto]!;
+  }
+
+  y(i: number, posto: number): number {
+    return this.dati[this.fisico(i) * this.ids.length * 4 + 4 * posto + 1]!;
+  }
+
   /** Position of a moving object (for a wedge its foot) in frame i. */
   posizione(i: number, id: string): Vec2 | null {
     const k = this.posto.get(id);
