@@ -28,7 +28,7 @@ export interface StatoDocumento {
    * Changes the scene. Bodies resting on what changed follow it (decision 45) unless
    * `trasporta` is false; by default they do when "rest on surfaces" is on.
    */
-  modifica(ricetta: cr.Ricetta, opzioni?: { readonly trasporta?: boolean }): void;
+  modifica(ricetta: cr.Ricetta, opzioni?: { readonly trasporta?: boolean; readonly tendi?: boolean }): void;
   iniziaGesto(): void;
   concludiGesto(): void;
   annullaGesto(): void;
@@ -39,6 +39,16 @@ export interface StatoDocumento {
   /** Opens a document (from the archive, a file or a link): the history starts empty. */
   carica(id: string, documento: Documento, solaLettura?: boolean): void;
 }
+
+/**
+ * Asked before any change of the scene: returns false to refuse it. The simulation uses it to
+ * stop edits while it runs and ask what to do (SPEC §7.4).
+ */
+let guardiano: (() => boolean) | null = null;
+export function impostaGuardiano(g: (() => boolean) | null): void {
+  guardiano = g;
+}
+const permesso = () => !guardiano || guardiano();
 
 function conScena(documento: Documento, scena: Scena): Documento {
   return scena === documento.scena
@@ -68,17 +78,18 @@ export const useDocumento = create<StatoDocumento>()((set, get) => {
     revisione: 0,
 
     modifica(ricetta, opzioni = {}) {
-      if (get().solaLettura) return;
+      if (get().solaLettura || !permesso()) return;
       const porta = opzioni.trasporta ?? useInterfaccia.getState().agganciaSuperfici;
       esegui((s, c) =>
         cr.modifica(s, c, (bozza) => {
           ricetta(bozza);
           if (porta) trasporta(s, bozza);
-          tendi(bozza);
+          if (opzioni.tendi ?? true) tendi(bozza);
         }),
       );
     },
     iniziaGesto() {
+      if (!permesso()) return;
       set({ cronologia: cr.iniziaGesto(get().cronologia) });
     },
     concludiGesto() {
@@ -88,11 +99,11 @@ export const useDocumento = create<StatoDocumento>()((set, get) => {
       esegui(cr.annullaGesto);
     },
     annulla() {
-      if (get().solaLettura) return;
+      if (get().solaLettura || !permesso()) return;
       esegui(cr.annulla);
     },
     ripeti() {
-      if (get().solaLettura) return;
+      if (get().solaLettura || !permesso()) return;
       esegui(cr.ripeti);
     },
     rinomina(titolo) {

@@ -1,5 +1,6 @@
 .barra {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: calc(var(--spacing) * 3);
   padding: calc(var(--spacing) * 1.5) max(12px, env(safe-area-inset-right)) calc(var(--spacing) * 1.5)
@@ -20,7 +21,7 @@
 }
 
 .titolo {
-  flex: 1 1 8rem;
+  flex: 1 1 6rem;
   min-width: 0;
   min-height: var(--bersaglio-min);
   padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);

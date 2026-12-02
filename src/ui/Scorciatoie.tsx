@@ -5,6 +5,7 @@ import { t, type ChiaveTesto } from '../i18n';
 import { lavagnaAttiva } from '../lavagna/attiva';
 import { useDocumento } from '../stato/documento';
 import { useInterfaccia } from '../stato/interfaccia';
+import { useSimulazione } from '../stato/simulazione';
 import {
   attivaPresentazione,
   copiaSelezione,
@@ -21,7 +22,9 @@ const ELENCO: readonly (readonly [string, ChiaveTesto])[] = [
   ['H', 'scorciatoie.mano'],
   ['P', 'scorciatoie.penna'],
   ['T', 'scorciatoie.testo'],
-  ['Spazio', 'scorciatoie.pan'],
+  ['Spazio', 'scorciatoie.avvia'],
+  ['Spazio + trascina', 'scorciatoie.pan'],
+  ['R', 'scorciatoie.ricomincia'],
   ['Rotellina', 'scorciatoie.rotella'],
   ['Ctrl+Z', 'scorciatoie.annulla'],
   ['Ctrl+Maiusc+Z', 'scorciatoie.ripeti'],
@@ -99,6 +102,7 @@ export function useScorciatoie(aiuto: () => void, finestraAperta: boolean): void
       else if (k === 'p') ui.scegliStrumento('penna');
       else if (k === 't') ui.scegliStrumento('testo');
       else if (k === 'f') lavagnaAttiva()?.inquadraTutto();
+      else if (k === 'r') useSimulazione.getState().ricomincia();
       else if (e.key === '?') aiuto();
       else gestito = false;
       if (gestito) e.preventDefault();

@@ -4,6 +4,7 @@
 import type { Oggetto } from '../fisica/modello/scena';
 import type { Vec2 } from '../fisica/modello/vettore';
 import { useDocumento } from '../stato/documento';
+import { alternaSimulazione, scenaVisibile } from '../stato/simulazione';
 import { eLegame, useInterfaccia } from '../stato/interfaccia';
 import { aggiungiCarrucola, aggiungiForza } from '../stato/nuoviCollegamenti';
 import { mostraSuggerimento } from './suggerimenti';
@@ -59,6 +60,8 @@ export class Gesti {
   private pinch: ReturnType<typeof azionePinch> | null = null;
   private pressioneLunga: ReturnType<typeof setTimeout> | undefined;
   private spazio = false;
+  /** Space was held to pan: releasing it does not start or pause the simulation. */
+  private spazioPerPan = false;
   /** Once a pen has been seen, fingers pan while the pen tool is on (SPEC §9.4). */
   private pennaVista = false;
   private tocco: {
@@ -128,7 +131,7 @@ export class Gesti {
   /** Context menu on the object under `s` (SPEC §9.3), or on the selection / the board. */
   private apriMenu(s: Vec2, pagina: Vec2): void {
     const ui = useInterfaccia.getState();
-    const o = oggettoSotto(useDocumento.getState().documento.scena.oggetti, this.ctx, s);
+    const o = oggettoSotto(scenaVisibile().oggetti, this.ctx, s);
     if (o && !ui.selezione.includes(o.id)) ui.seleziona([o.id]);
     ui.imposta({ menu: pagina });
   }
@@ -137,8 +140,13 @@ export class Gesti {
     if (e.code !== 'Space') return;
     const bersaglio = e.target as HTMLElement | null;
     if (bersaglio?.closest('input, textarea, select, [contenteditable="true"]')) return;
-    this.spazio = e.type === 'keydown';
+    const giu = e.type === 'keydown';
+    if (giu && !this.spazio) this.spazioPerPan = false;
+    // a tap of Space starts or pauses the simulation (SPEC §9.4); held with a drag, it pans
+    if (!giu && this.spazio && !this.spazioPerPan) alternaSimulazione();
+    this.spazio = giu;
     this.el.style.cursor = this.spazio ? 'grab' : '';
+    e.preventDefault();
   };
 
   private rotella = (e: WheelEvent) => {
@@ -180,6 +188,7 @@ export class Gesti {
       ui.strumento === 'mano' ||
       (ui.strumento === 'penna' && tocco && this.pennaVista);
     if (pan) {
+      if (this.spazio) this.spazioPerPan = true;
       this.azione = azionePan(this.ctx, p);
       return;
     }
@@ -206,8 +215,9 @@ export class Gesti {
 
   private iniziaSelezione(e: PointerEvent, p: PuntoEvento): void {
     const ui = useInterfaccia.getState();
-    const { documento, solaLettura } = useDocumento.getState();
-    const oggetti = documento.scena.oggetti;
+    const { solaLettura } = useDocumento.getState();
+    // objects are hit where they are seen (during a simulation, where they have moved)
+    const oggetti = scenaVisibile().oggetti;
     const camera = this.ctx.camera();
 
     // the handles of the single selected object come before the objects under them

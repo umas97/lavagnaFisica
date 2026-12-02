@@ -10,7 +10,7 @@ Diario della Lavagna di Fisica: fasi, decisioni, test, misure. La specifica è
 | 0 — Impalcatura           | **chiusa** (2026-12-01) | collaudo dell'insegnante superato |
 | 1 — Lavagna infinita      | **da collaudare**       | controlli e test verdi, misure ok |
 | 2 — Solutore esatto       | **da collaudare**       | test verdi; colori approvati      |
-| 3 — Simulazione nel tempo | **in corso**            | motore e test fatti; manca la UI  |
+| 3 — Simulazione nel tempo | **in corso**            | motore e comandi fatti; grafici…  |
 | 4 — Corpo rigido          | da fare                 |                                   |
 | 5 — Esercizi              | da fare                 |                                   |
 | 6 — Campi                 | da fare                 |                                   |
@@ -249,6 +249,7 @@ Numerate; quelle della specifica (§4, «Decisioni prese») non si ripetono qui.
 | 18.1.10–13 — molla, pendolo, proiettile, urti    | `tests/unit/fisica/simulazione.test.ts`                                                                                     | ✅    |
 | 25–28 — determinismo, fps, deriva, tunnel        | `tests/unit/fisica/simulazione.test.ts`                                                                                     | ✅    |
 | eventi nel tempo (decisioni 49–53)               | `tests/unit/fisica/simulazione-eventi.test.ts`                                                                              | ✅    |
+| 39 — avvia/pausa/ricomincia, cursore del tempo   | `tests/e2e/simulazione.spec.ts`                                                                                             | ✅    |
 | 31 — file della versione 2                       | `tests/unit/documento-file.test.ts`, `tests/fixtures/v2-atwood.lavagna`                                                     | ✅    |
 | 46 — agganci alle superfici, calamita            | `tests/unit/agganci-superfici.test.ts`; `tests/e2e/fisica.spec.ts`                                                          | ✅    |
 | 48 — ispettore chiuso sul telefono               | `tests/e2e/lavagna.spec.ts`                                                                                                 | ✅    |
@@ -381,6 +382,21 @@ Macchina: PC di sviluppo del §3.1.
     somma attrito dinamico e resistenza del mezzo (potenza integrata col trapezio, esatta per le
     forze costanti) e l'energia persa negli urti e negli strattoni; il lavoro delle forze applicate
     a parte. K + U + dissipata − lavoro resta costante (test entro 1e-6).
+
+56. **Modifiche durante la simulazione** (§7.4): finché una simulazione è sullo schermo (in corso
+    o in pausa) la scena non si modifica; ogni modifica (anche annulla/ripeti) mette in pausa e
+    chiede «Ricomincia da qui» (la scena prende posizioni e velocità di adesso, un passo
+    annullabile; le funi tengono la loro lunghezza anche se allentate), «Torna all'inizio» o
+    «Continua a guardare». La selezione e l'ispettore funzionano sugli oggetti dove si vedono.
+    La velocità dei cunei mobili non passa nella scena con «Ricomincia da qui» (lo schema non la
+    prevede).
+57. **Comandi della simulazione** nella barra superiore (§10.1): avvia/pausa, ricomincia, cursore
+    del tempo, orologio con due decimali in secondi, velocità ×0,1–×4. Sul telefono vanno su una
+    seconda riga; in modalità presentazione restano in un riquadro in alto. Spazio premuto e
+    rilasciato avvia o mette in pausa, tenuto con un trascinamento sposta la vista; R ricomincia.
+    La cronologia registra un fotogramma per frame (7200, cioè 120 s a 60 Hz) in forma compatta
+    (`src/fisica/simulazione/registro.ts`); ripartire da un istante passato tronca il futuro. Se
+    il motore non sta nei 10 ms per frame la simulazione rallenta invece di saltare passi.
 
 ## Domande aperte per l'insegnante
 

@@ -30,6 +30,9 @@ const PERCORSI = {
   forze: 'M9 9h6v6H9zM12 9V2M12 2l-3 3M12 2l3 3M12 15v7M12 22l-3-3M12 22l3-3',
   risultante: 'M5 19L19 5M19 5h-7M19 5v7M3 17L17 3',
   accelerazione: 'M3 12h14M17 12l-4-4M17 12l-4 4M21 7v10',
+  avvia: 'M7 4.5v15l12.5-7.5z',
+  pausa: 'M8 5v14M16 5v14',
+  ricomincia: 'M4 5v5h5M4.6 10A8 8 0 1112 20a8 8 0 01-7.2-4.5',
 } as const;
 
 export type NomeIcona = keyof typeof PERCORSI;

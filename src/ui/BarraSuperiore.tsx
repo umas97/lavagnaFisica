@@ -1,5 +1,5 @@
-// Top bar (SPEC §10.1): board name, save state, undo/redo, menu. The simulation controls (start,
-// pause, time slider, speed) join it in Phase 3.
+// Top bar (SPEC §10.1): board name, save state, the simulation controls (start, pause, time
+// slider, speed), undo/redo, menu.
 import { useEffect, useId, useRef, useState } from 'react';
 import { t, type ChiaveTesto } from '../i18n';
 import { nuovaLavagna } from '../stato/apri';
@@ -10,6 +10,7 @@ import { apriFile, esportaPng, salva } from './azioniFile';
 import stili from './BarraSuperiore.module.css';
 import { attivaPresentazione } from './comandi';
 import comuni from './comuni.module.css';
+import { ControlliSimulazione } from './ControlliSimulazione';
 import { Icona } from './Icona';
 
 export type Finestra = 'lavagne' | 'esempi' | 'link' | 'impostazioni' | 'scorciatoie';
@@ -112,6 +113,7 @@ export function BarraSuperiore({ apri }: { readonly apri: (f: Finestra) => void 
       <span className={stili.marchio}>{t('app.nomeBreve')}</span>
       <TitoloLavagna />
       <StatoSalvataggio />
+      <ControlliSimulazione />
       <div className={stili.destra}>
         <button
           type="button"

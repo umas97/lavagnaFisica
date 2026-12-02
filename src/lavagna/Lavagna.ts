@@ -3,9 +3,10 @@
 // follows the theme. React hosts it in a single component (LavagnaCanvas.tsx).
 import type { Vec2 } from '../fisica/modello/vettore';
 import { useDocumento } from '../stato/documento';
+import { scenaVisibile, useSimulazione } from '../stato/simulazione';
 import { useInterfaccia } from '../stato/interfaccia';
 import { registraAnteprima } from '../stato/salvataggio';
-import { soluzioneDi } from '../stato/soluzione';
+import { soluzioneVisibile } from '../stato/soluzione';
 import { immagine, type OpzioniImmagine } from './anteprima';
 import type { Contesto } from './azioni';
 import {
@@ -68,12 +69,14 @@ export class Lavagna implements Contesto {
       if (stato.documento !== prima.documento) this.richiediDisegno();
     });
     const viaUi = useInterfaccia.subscribe(() => this.richiediDisegno());
+    const viaSim = useSimulazione.subscribe(() => this.richiediDisegno());
     this.pulizie.push(
       () => osservatore.disconnect(),
       () => tema.disconnect(),
       () => media.removeEventListener('change', cambioTema),
       viaDoc,
       viaUi,
+      viaSim,
     );
     registraAnteprima(() =>
       this.immagine({ larghezza: 320, altezza: 200, densita: 1, griglia: false, tutta: true }),
@@ -200,9 +203,9 @@ export class Lavagna implements Contesto {
     const dpr = this.canvas.width / Math.max(1, this.cam.larghezza);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const ui = useInterfaccia.getState();
-    const scena = useDocumento.getState().documento.scena;
+    const scena = scenaVisibile();
     disegnaLavagna(this.ctx, this.cam, this.colori, scena, {
-      soluzione: soluzioneDi(scena),
+      soluzione: soluzioneVisibile(),
       grandezze: {
         forze: ui.mostraForze,
         risultante: ui.mostraRisultante,

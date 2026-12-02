@@ -7,6 +7,7 @@ import { isCorpo, type Oggetto } from '../fisica/modello/scena';
 import { agganciaCorpo, SOGLIA_AGGANCIO_PX } from './aggancioSuperfici';
 import type { Vec2 } from '../fisica/modello/vettore';
 import { useDocumento } from '../stato/documento';
+import { scenaVisibile } from '../stato/simulazione';
 import { useInterfaccia } from '../stato/interfaccia';
 import { nuovoId } from '../stato/nuoviOggetti';
 import { sposta } from '../stato/operazioni';
@@ -234,9 +235,8 @@ export function azioneRettangolo(ctx: Contesto, inizio: PuntoEvento): Azione {
         min: schermoAMondo(camera, { x: a.x, y: b.y }),
         max: schermoAMondo(camera, { x: b.x, y: a.y }),
       };
-      const dentro = useDocumento
-        .getState()
-        .documento.scena.oggetti.filter((o, _i, tutti) => dentroRiquadro(o, r, camera.scala, tutti))
+      const dentro = scenaVisibile()
+        .oggetti.filter((o, _i, tutti) => dentroRiquadro(o, r, camera.scala, tutti))
         .map((o) => o.id);
       useInterfaccia.getState().seleziona([...new Set([...giaSelezionati, ...dentro])]);
       ctx.richiediDisegno();

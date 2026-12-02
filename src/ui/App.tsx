@@ -12,6 +12,7 @@ import { Avvisi } from './Avvisi';
 import { BannerPwa } from './BannerPwa';
 import { BarraStrumenti } from './BarraStrumenti';
 import { BarraSuperiore, type Finestra } from './BarraSuperiore';
+import { ControlliSimulazione, DomandaSimulazione } from './ControlliSimulazione';
 import { attivaPresentazione } from './comandi';
 import comuni from './comuni.module.css';
 import { CondividiLink } from './CondividiLink';
@@ -51,6 +52,11 @@ export function App() {
         {!presentazione && <Ispettore />}
       </main>
       {presentazione && (
+        <div className={`${comuni.pannello} ${stili.simulazione}`}>
+          <ControlliSimulazione />
+        </div>
+      )}
+      {presentazione && (
         <button
           type="button"
           className={`${comuni.pulsante} ${stili.esci}`}
@@ -65,6 +71,7 @@ export function App() {
       <CondividiLink aperta={finestra === 'link'} onChiudi={chiudi} />
       <ElencoScorciatoie aperta={finestra === 'scorciatoie'} onChiudi={chiudi} />
       <Impostazioni aperta={finestra === 'impostazioni'} tema={tema} onTema={cambiaTema} onChiudi={chiudi} />
+      <DomandaSimulazione />
       <MenuContestuale />
       <Avvisi />
       <BannerPwa />
