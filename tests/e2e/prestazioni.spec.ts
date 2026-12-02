@@ -36,6 +36,8 @@ async function misuraPan(
         g: 9.81,
         quotaZeroPotenziale: 0,
         assiPiano: 'giu' as const,
+        restituzione: 1,
+        mezzo: { tipo: 'nessuno' as const, coefficiente: 0 },
       },
       prossimoId: 201,
     },

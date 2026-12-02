@@ -17,7 +17,14 @@ export const ruvido = (muStatico: number, muDinamico: number): Materiale => ({
 export function scena(oggetti: Oggetto[], extra: Partial<Scena> = {}): Scena {
   return {
     oggetti,
-    parametri: { scala: 'laboratorio', g: G, quotaZeroPotenziale: 0, assiPiano: 'giu' },
+    parametri: {
+      scala: 'laboratorio',
+      g: G,
+      quotaZeroPotenziale: 0,
+      assiPiano: 'giu',
+      restituzione: 1,
+      mezzo: { tipo: 'nessuno', coefficiente: 0 },
+    },
     prossimoId: 1000,
     ...extra,
   };

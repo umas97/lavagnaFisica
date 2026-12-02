@@ -33,6 +33,8 @@ const TOKEN_FORZA: Record<TipoForza, string> = {
   elastica: '--forza-elastica',
   applicata: '--forza-applicata',
   reazione: '--forza-reazione',
+  // provisional: dissipative like friction (to confirm with the teacher)
+  resistenza: '--forza-attrito',
 };
 
 export function leggiColori(el: Element): Colori {

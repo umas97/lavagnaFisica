@@ -105,7 +105,16 @@ describe('18.1 — casi del libro', () => {
           punto('B', m2, { x: R, y: -1.5 }),
           fune('f', al('A'), al('B'), [{ carrucola: 'c', antiorario: false }], 1),
         ]),
-        { parametri: { scala: 'laboratorio', g: G, quotaZeroPotenziale: 0, assiPiano: 'giu' } },
+        {
+          parametri: {
+            scala: 'laboratorio',
+            g: G,
+            quotaZeroPotenziale: 0,
+            assiPiano: 'giu',
+            restituzione: 1,
+            mezzo: { tipo: 'nessuno', coefficiente: 0 },
+          },
+        },
       ),
     );
     expect(s.valida).toBe(true);

@@ -4,12 +4,15 @@
 import { contatto, type Sagoma, type SagomaCorpo } from '../collisioni/contatti';
 import { indice, puntoAggancio } from '../geometria/agganci';
 import { percorsoFune } from '../geometria/fune';
-import { antiorario, estremiAsta, rettangolo, verticiPiano, verticiPoligono } from '../geometria/sagome';
-import type { Corpo } from '../modello/corpi';
-import { isCorpo, type Oggetto, type Scena } from '../modello/scena';
-import type { Materiale, PianoInclinato } from '../modello/superfici';
+import { antiorario, verticiPiano } from '../geometria/sagome';
+import { isCorpo, type Scena } from '../modello/scena';
+import { forzaAttiva } from '../modello/collegamenti';
+import type { Materiale } from '../modello/superfici';
 import type { Vec2 } from '../modello/vettore';
 import type { Vincolo } from '../solutore/istantaneo';
+import { centroPiano, riquadroSagoma, sagomaCorpo, superfici } from './forme';
+
+export { centroPiano, sagomaCorpo, superfici } from './forme';
 
 /** Something with degrees of freedom: a body, or a movable wedge. */
 export interface Mobile {
@@ -33,6 +36,10 @@ export type Origine =
       readonly altro: string;
       readonly normale: Vec2;
       readonly tangente: Vec2;
+      /** Coefficient of restitution of the pair (SPEC §7.5). */
+      readonly restituzione: number;
+      /** Friction coefficient for impulses (the kinetic one; 0 if smooth). */
+      readonly mu: number;
     }
   | {
       readonly tipo: 'fune';
@@ -49,7 +56,7 @@ export type Origine =
     };
 
 export interface ForzaAttiva {
-  readonly tipo: 'peso' | 'elastica' | 'applicata' | 'attrito_dinamico';
+  readonly tipo: 'peso' | 'elastica' | 'applicata' | 'attrito_dinamico' | 'resistenza';
   readonly corpo: string;
   readonly origine: string | null;
   readonly vettore: Vec2;
@@ -64,6 +71,13 @@ export interface Sistema {
   readonly forzeAttive: readonly ForzaAttiva[];
   readonly vincoli: readonly Vincolo[];
   readonly origini: readonly Origine[];
+  /**
+   * Position error of each constraint, with the sign of its row: contact gap, rope L0 − L(path),
+   * rod |pb − pa| − L. Zero when satisfied; a unilateral one is satisfied while ≥ 0.
+   */
+  readonly scarti: readonly number[];
+  /** A stable name for each constraint ("c:A|o3", "f:o7", "a:o9"), to follow it across instants. */
+  readonly chiavi: readonly string[];
   readonly scalaForza: number;
   readonly scalaAccelerazione: number;
   readonly scalaLunghezza: number;
@@ -74,105 +88,29 @@ export interface Sistema {
   }[];
 }
 
-/** Contact shape of a body. */
-export function sagomaCorpo(c: Corpo): SagomaCorpo {
-  switch (c.tipo) {
-    case 'punto':
-      return { tipo: 'cerchio', centro: c.posizione, raggio: c.raggioGrafico };
-    case 'disco':
-      return { tipo: 'cerchio', centro: c.posizione, raggio: c.raggio };
-    case 'blocco':
-      return { tipo: 'poligono', punti: rettangolo(c.posizione, c.larghezza, c.altezza, c.angolo) };
-    case 'asta':
-      return { tipo: 'poligono', punti: estremiAsta(c) };
-    case 'poligono':
-      return { tipo: 'poligono', punti: antiorario(verticiPoligono(c)) };
-  }
-}
-
-function centroPiano(p: PianoInclinato): Vec2 {
-  const v = verticiPiano(p);
-  return { x: (v[0].x + v[1].x + v[2].x) / 3, y: (v[0].y + v[1].y + v[2].y) / 3 };
-}
-
-/** Shapes of the fixed objects that bodies can touch, with their material. */
-export function superfici(
-  oggetti: readonly Oggetto[],
-): { id: string; sagoma: Sagoma; materiale: Materiale }[] {
-  const out: { id: string; sagoma: Sagoma; materiale: Materiale }[] = [];
-  for (const o of oggetti) {
-    switch (o.tipo) {
-      case 'suolo':
-        out.push({ id: o.id, sagoma: { tipo: 'semipiano', quota: o.quota }, materiale: o.materiale });
-        break;
-      case 'piano_inclinato':
-        if (!o.cuneo)
-          out.push({
-            id: o.id,
-            sagoma: { tipo: 'poligono', punti: antiorario(verticiPiano(o)) },
-            materiale: o.materiale,
-          });
-        break;
-      case 'parete': {
-        const piede = o.posizione;
-        const cima = { x: piede.x, y: piede.y + o.altezza };
-        const [a, b] = o.lato === 'destra' ? [cima, piede] : [piede, cima];
-        out.push({ id: o.id, sagoma: { tipo: 'lato', a, b }, materiale: o.materiale });
-        break;
-      }
-      case 'segmento':
-        out.push({ id: o.id, sagoma: { tipo: 'lato', a: o.a, b: o.b }, materiale: o.materiale });
-        break;
-      case 'guida_circolare':
-        out.push({
-          id: o.id,
-          sagoma: {
-            tipo: 'guida',
-            centro: o.centro,
-            raggio: o.raggio,
-            inizio: o.inizio,
-            fine: o.fine,
-            interna: o.interna,
-          },
-          materiale: o.materiale,
-        });
-        break;
-      default:
-    }
-  }
-  return out;
-}
-
-/** Bounding box of a shape, or null for the unbounded ones (ground, guides handled exactly). */
-function riquadroSagoma(s: Sagoma): { min: Vec2; max: Vec2 } | null {
-  switch (s.tipo) {
-    case 'cerchio':
-      return {
-        min: { x: s.centro.x - s.raggio, y: s.centro.y - s.raggio },
-        max: { x: s.centro.x + s.raggio, y: s.centro.y + s.raggio },
-      };
-    case 'poligono':
-    case 'lato': {
-      const punti = s.tipo === 'lato' ? [s.a, s.b] : s.punti;
-      return {
-        min: { x: Math.min(...punti.map((p) => p.x)), y: Math.min(...punti.map((p) => p.y)) },
-        max: { x: Math.max(...punti.map((p) => p.x)), y: Math.max(...punti.map((p) => p.y)) },
-      };
-    }
-    default:
-      return null;
-  }
-}
-
 const LISCIO: Materiale = { muStatico: 0, muDinamico: 0, liscia: true };
+
+const coppia = (scena: Scena, a: string, b: string) =>
+  scena.coppie?.find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a));
 
 /** Friction of a pair: set by hand, else the surface's, else smooth between two bodies. */
 function materialeCoppia(scena: Scena, a: string, b: string, diRiserva: Materiale | null): Materiale {
-  const c = scena.coppie?.find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a));
-  return c?.materiale ?? diRiserva ?? LISCIO;
+  return coppia(scena, a, b)?.materiale ?? diRiserva ?? LISCIO;
 }
 
-export function assembla(scena: Scena): Sistema {
+/** What only a simulation knows: the time, and the velocity of the movable wedges. */
+export interface Istante {
+  /** Simulated time, s (step forces act in their window). Statics is t = 0. */
+  readonly t: number;
+  readonly velocitaCunei?: ReadonlyMap<string, Vec2>;
+  /**
+   * During a simulation a rope a little longer than its length is a constraint to project back
+   * (after a step), not a scene built wrong.
+   */
+  readonly simulazione?: boolean;
+}
+
+export function assembla(scena: Scena, istante: Istante = { t: 0 }): Sistema {
   const { oggetti, parametri } = scena;
   const mobili: Mobile[] = [];
   let n = 0;
@@ -193,7 +131,7 @@ export function assembla(scena: Scena): Sistema {
         id: o.id,
         massa: o.cuneo.massa,
         posizione: centroPiano(o),
-        velocita: { x: 0, y: 0 },
+        velocita: istante.velocitaCunei?.get(o.id) ?? { x: 0, y: 0 },
         dof: n,
         sagoma: { tipo: 'poligono', punti: antiorario(verticiPiano(o)) },
       });
@@ -207,6 +145,8 @@ export function assembla(scena: Scena): Sistema {
   const forzeAttive: ForzaAttiva[] = [];
   const vincoli: Vincolo[] = [];
   const origini: Origine[] = [];
+  const scarti: number[] = [];
+  const chiavi: string[] = [];
   const problemi: Sistema['problemi'][number][] = [];
   const aggiungiForza = (f: ForzaAttiva) => {
     forzeAttive.push(f);
@@ -233,6 +173,13 @@ export function assembla(scena: Scena): Sistema {
   );
   const scalaLunghezza = Math.max(1e-12, ...dimensioni.filter((d) => d > 0));
   const tollGap = 1e-7 * scalaLunghezza;
+  /** Speeds below this are rest (SPEC §7.2: ε_v, 1e-6 m/s at the laboratory scale). */
+  const epsV = 1e-6 * scalaLunghezza;
+  const prodV = (r: readonly number[]) => {
+    let s = 0;
+    for (const m of mobili) if (m.dof >= 0) s += r[m.dof]! * m.velocita.x + r[m.dof + 1]! * m.velocita.y;
+    return s;
+  };
 
   for (const m of mobili) {
     if (m.dof < 0) continue;
@@ -245,11 +192,23 @@ export function assembla(scena: Scena): Sistema {
         origine: null,
         vettore: { x: 0, y: -m.massa * parametri.g },
       });
+    const { tipo, coefficiente } = parametri.mezzo;
+    const v = m.velocita;
+    const k =
+      tipo === 'lineare' ? coefficiente : tipo === 'quadratica' ? coefficiente * Math.hypot(v.x, v.y) : 0;
+    if (k > 0 && (v.x !== 0 || v.y !== 0))
+      aggiungiForza({
+        tipo: 'resistenza',
+        corpo: m.id,
+        origine: null,
+        vettore: { x: -k * v.x, y: -k * v.y },
+      });
   }
 
   const ix = indice(oggetti);
   for (const o of oggetti) {
     if (o.tipo === 'forza') {
+      if (!forzaAttiva(o, istante.t)) continue;
       aggiungiForza({
         tipo: 'applicata',
         corpo: o.corpo,
@@ -292,6 +251,8 @@ export function assembla(scena: Scena): Sistema {
         const vperp = vr.x * -u.y + vr.y * u.x;
         vincoli.push({ j: r, c: (vperp * vperp) / l, unilaterale: false, attrito: null });
         origini.push({ tipo: 'asta', id: o.id, u, a: o.a.corpo, b: o.b.corpo });
+        scarti.push(l - o.lunghezza);
+        chiavi.push(`a:${o.id}`);
       }
     } else if (o.tipo === 'fune') {
       const f = percorsoFune(o, ix);
@@ -300,7 +261,7 @@ export function assembla(scena: Scena): Sistema {
         continue;
       }
       const tollL = 1e-9 * Math.max(o.lunghezza, scalaLunghezza);
-      if (f.lunghezza > o.lunghezza + tollL) {
+      if (f.lunghezza > o.lunghezza + tollL && !istante.simulazione) {
         problemi.push({ tipo: 'fune_troppo_corta', oggetti: [o.id] });
         continue;
       }
@@ -322,8 +283,15 @@ export function assembla(scena: Scena): Sistema {
         if (t.lunghezza > 0) c -= (vperp * vperp) / t.lunghezza;
         tratti.push({ u: t.u, da, a });
       }
+      // a rope already going slack (its ends approaching) cannot pull
+      if (prodV(r) > epsV) {
+        problemi.push({ tipo: 'fune_allentata', oggetti: [o.id] });
+        continue;
+      }
       vincoli.push({ j: r, c, unilaterale: true, attrito: null });
       origini.push({ tipo: 'fune', id: o.id, tratti });
+      scarti.push(o.lunghezza - f.lunghezza);
+      chiavi.push(`f:${o.id}`);
     }
   }
 
@@ -383,6 +351,8 @@ export function assembla(scena: Scena): Sistema {
     const jn = riga();
     metti(jn, k.a.id, n);
     metti(jn, bId, n, -1);
+    // bodies already separating cannot push each other
+    if (prodV(jn) > epsV) continue;
     const vr = { x: k.a.velocita.x - vel(bId).x, y: k.a.velocita.y - vel(bId).y };
     let c = 0;
     if (g.radiale && g.radiale.d > 0) {
@@ -396,7 +366,6 @@ export function assembla(scena: Scena): Sistema {
       metti(jt, k.a.id, t);
       metti(jt, bId, t, -1);
       const vt = vr.x * t.x + vr.y * t.y;
-      const epsV = 1e-6 * scalaLunghezza;
       attrito = {
         jt,
         ct: 0,
@@ -406,7 +375,18 @@ export function assembla(scena: Scena): Sistema {
       };
     }
     vincoli.push({ j: jn, c, unilaterale: true, attrito });
-    origini.push({ tipo: 'contatto', a: k.a.id, b: bId, altro: k.altro, normale: n, tangente: t });
+    origini.push({
+      tipo: 'contatto',
+      a: k.a.id,
+      b: bId,
+      altro: k.altro,
+      normale: n,
+      tangente: t,
+      restituzione: coppia(scena, k.a.id, k.altro)?.restituzione ?? parametri.restituzione,
+      mu: m.liscia ? 0 : m.muDinamico,
+    });
+    scarti.push(g.gap);
+    chiavi.push(`c:${k.a.id}|${k.altro}`);
   }
 
   let scalaForza = 0;
@@ -423,6 +403,8 @@ export function assembla(scena: Scena): Sistema {
     forzeAttive,
     vincoli,
     origini,
+    scarti,
+    chiavi,
     scalaForza,
     scalaAccelerazione,
     scalaLunghezza,

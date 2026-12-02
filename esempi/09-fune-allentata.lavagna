@@ -1,6 +1,6 @@
 {
   "formato": "lavagna-fisica",
-  "versione": 2,
+  "versione": 3,
   "metadati": {
     "titolo": "Una fune che non può spingere",
     "creato": "2026-12-01T12:00:00.000Z",
@@ -97,7 +97,12 @@
       "scala": "laboratorio",
       "g": 9.81,
       "quotaZeroPotenziale": 0,
-      "assiPiano": "giu"
+      "assiPiano": "giu",
+      "restituzione": 1,
+      "mezzo": {
+        "tipo": "nessuno",
+        "coefficiente": 0
+      }
     },
     "prossimoId": 6
   },

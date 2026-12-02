@@ -252,3 +252,27 @@ describe('vista iniziale (decisione 37)', () => {
     expect(nuovoDocumento('', ora).vista.camera.larghezza).toBe(10);
   });
 });
+
+describe('test 31 — file della versione 2 (prima della Fase 3)', () => {
+  test('la scena prende la restituzione elastica e nessun mezzo; le forze agiscono sempre', () => {
+    const testo = readFileSync(resolve(__dirname, '../fixtures/v2-atwood.lavagna'), 'utf8');
+    const esito = leggiDocumento(testo);
+    if (!esito.ok) throw new Error(JSON.stringify(esito.errore));
+    expect(esito.documento.versione).toBe(VERSIONE_CORRENTE);
+    expect(esito.solaLettura).toBe(false);
+    expect(esito.documento.scena.parametri).toMatchObject({
+      restituzione: 1,
+      mezzo: { tipo: 'nessuno', coefficiente: 0 },
+    });
+    expect(risolvi(esito.documento.scena).valida).toBe(true);
+  });
+
+  test('una forza a gradini con la finestra vuota si rifiuta', () => {
+    const g = grezzo();
+    const oggetti = (g.scena as { oggetti: Record<string, unknown>[] }).oggetti;
+    const forza = oggetti.find((o) => o.tipo === 'forza');
+    if (!forza) return;
+    forza.intervallo = { da: 2, a: 1 };
+    expect(leggiDocumento(JSON.stringify(g)).ok).toBe(false);
+  });
+});

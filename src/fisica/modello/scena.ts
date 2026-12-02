@@ -23,6 +23,23 @@ export interface ParametriScena {
    * down the slope (the default) or up. A teaching convention chosen per exercise.
    */
   assiPiano: 'giu' | 'su';
+  /**
+   * Coefficient of restitution of the impacts (SPEC §7.5): 1 elastic (the default, STATO.md
+   * decision 49), 0 completely inelastic. A pair of objects can override it.
+   */
+  restituzione: number;
+  /** Drag of the medium on every movable body (SPEC §6.4). */
+  mezzo: Mezzo;
+}
+
+export const TIPI_MEZZO = ['nessuno', 'lineare', 'quadratica'] as const;
+/**
+ * Drag: none, linear F = −b·v (b in kg/s) or quadratic F = −c·|v|·v (c in kg/m). The same
+ * coefficient acts on every movable body.
+ */
+export interface Mezzo {
+  tipo: (typeof TIPI_MEZZO)[number];
+  coefficiente: number;
 }
 
 /**
@@ -33,6 +50,8 @@ export interface CoppiaAttrito {
   a: string;
   b: string;
   materiale: Materiale;
+  /** Coefficient of restitution of this pair, overriding the scene's (SPEC §7.5). */
+  restituzione?: number;
 }
 
 export interface Scena {
@@ -47,7 +66,14 @@ export interface Scena {
 export function scenaVuota(): Scena {
   return {
     oggetti: [],
-    parametri: { scala: 'laboratorio', g: 9.81, quotaZeroPotenziale: 0, assiPiano: 'giu' },
+    parametri: {
+      scala: 'laboratorio',
+      g: 9.81,
+      quotaZeroPotenziale: 0,
+      assiPiano: 'giu',
+      restituzione: 1,
+      mezzo: { tipo: 'nessuno', coefficiente: 0 },
+    },
     prossimoId: 1,
   };
 }

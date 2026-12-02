@@ -5,7 +5,7 @@
 // old version in tests/fixtures/ and test that it opens (test 31). The chain itself is also
 // tested with injected migrations (tests/unit/documento-file.test.ts).
 
-export const VERSIONE_CORRENTE = 2;
+export const VERSIONE_CORRENTE = 3;
 
 /** A raw, not yet validated document object. */
 export type Grezzo = Record<string, unknown>;
@@ -63,7 +63,22 @@ function da1a2(documento: Grezzo): Grezzo {
   return { ...documento, scena: { ...scena, ...(nuovi ? { oggetti: nuovi } : {}), parametri } };
 }
 
-export const MIGRAZIONI: readonly Migrazione[] = [{ da: 1, migra: da1a2 }];
+/**
+ * Version 2 → 3 (Phase 3, STATO.md decision 52): the scene gets the coefficient of restitution
+ * (1, elastic) and the drag of the medium (none). Applied forces without `intervallo` act always,
+ * as before.
+ */
+function da2a3(documento: Grezzo): Grezzo {
+  const scena = documento.scena;
+  if (!isGrezzo(scena) || !isGrezzo(scena.parametri)) return documento;
+  const parametri = { restituzione: 1, mezzo: { tipo: 'nessuno', coefficiente: 0 }, ...scena.parametri };
+  return { ...documento, scena: { ...scena, parametri } };
+}
+
+export const MIGRAZIONI: readonly Migrazione[] = [
+  { da: 1, migra: da1a2 },
+  { da: 2, migra: da2a3 },
+];
 
 export class MigrazioneMancante extends Error {
   constructor(readonly versione: number) {

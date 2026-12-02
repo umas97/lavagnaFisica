@@ -1,0 +1,110 @@
+{
+  "formato": "lavagna-fisica",
+  "versione": 2,
+  "metadati": {
+    "titolo": "Macchina di Atwood",
+    "creato": "2026-12-01T12:00:00.000Z",
+    "modificato": "2026-12-01T12:00:00.000Z"
+  },
+  "scena": {
+    "oggetti": [
+      {
+        "tipo": "carrucola",
+        "id": "o1",
+        "nome": "Carrucola 1",
+        "centro": {
+          "corpo": null,
+          "punto": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "raggio": 0.1
+      },
+      {
+        "id": "o2",
+        "nome": "A",
+        "massa": 3,
+        "carica": 0,
+        "fisso": false,
+        "rotazioneBloccata": true,
+        "inerziaManuale": null,
+        "posizione": {
+          "x": -0.1,
+          "y": -1
+        },
+        "angolo": 0,
+        "velocita": {
+          "x": 0,
+          "y": 0
+        },
+        "velocitaAngolare": 0,
+        "tipo": "punto",
+        "raggioGrafico": 0.05
+      },
+      {
+        "id": "o3",
+        "nome": "B",
+        "massa": 1,
+        "carica": 0,
+        "fisso": false,
+        "rotazioneBloccata": true,
+        "inerziaManuale": null,
+        "posizione": {
+          "x": 0.1,
+          "y": -1.5
+        },
+        "angolo": 0,
+        "velocita": {
+          "x": 0,
+          "y": 0
+        },
+        "velocitaAngolare": 0,
+        "tipo": "punto",
+        "raggioGrafico": 0.05
+      },
+      {
+        "tipo": "fune",
+        "id": "o4",
+        "nome": "Fune 1",
+        "a": {
+          "corpo": "o2",
+          "punto": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "b": {
+          "corpo": "o3",
+          "punto": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "percorso": [
+          {
+            "carrucola": "o1",
+            "antiorario": false
+          }
+        ],
+        "lunghezza": 2.8141592653589793
+      }
+    ],
+    "parametri": {
+      "scala": "laboratorio",
+      "g": 9.81,
+      "quotaZeroPotenziale": 0,
+      "assiPiano": "giu"
+    },
+    "prossimoId": 5
+  },
+  "vista": {
+    "camera": {
+      "centro": {
+        "x": 0,
+        "y": -0.725
+      },
+      "larghezza": 3.960000000000001
+    }
+  }
+}

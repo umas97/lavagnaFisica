@@ -100,14 +100,31 @@ export function oggettiDiOgniTipo(): Oggetto[] {
       colore: 'rosso',
     },
     { tipo: 'freccia', id: 'o13', da: { x: 0, y: 0 }, a: { x: 1, y: 1 }, colore: 'accento' },
+    {
+      tipo: 'forza',
+      id: 'o14',
+      nome: 'F',
+      corpo: 'o1',
+      modulo: 10,
+      angolo: 0,
+      intervallo: { da: 0, a: 0.5 },
+    },
   ];
 }
 
 export function scenaCompleta(): Scena {
   return {
     oggetti: oggettiDiOgniTipo(),
-    parametri: { scala: 'laboratorio', g: 9.81, quotaZeroPotenziale: -0.5, assiPiano: 'su' },
-    prossimoId: 14,
+    parametri: {
+      scala: 'laboratorio',
+      g: 9.81,
+      quotaZeroPotenziale: -0.5,
+      assiPiano: 'su',
+      restituzione: 0.8,
+      mezzo: { tipo: 'lineare', coefficiente: 0.1 },
+    },
+    prossimoId: 15,
+    coppie: [{ a: 'o1', b: 'o6', materiale: MATERIALE, restituzione: 0.5 }],
   };
 }
 
@@ -189,7 +206,14 @@ export function scenaDiVentiOggetti(): Scena {
   );
   return {
     oggetti,
-    parametri: { scala: 'laboratorio', g: 9.81, quotaZeroPotenziale: 0, assiPiano: 'giu' },
+    parametri: {
+      scala: 'laboratorio',
+      g: 9.81,
+      quotaZeroPotenziale: 0,
+      assiPiano: 'giu',
+      restituzione: 1,
+      mezzo: { tipo: 'nessuno', coefficiente: 0 },
+    },
     prossimoId: 21,
   };
 }

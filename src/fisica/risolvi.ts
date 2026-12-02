@@ -3,7 +3,7 @@
 import type { Esattezza } from './esattezza';
 import type { Scena } from './modello/scena';
 import type { Vec2 } from './modello/vettore';
-import { assembla, type Sistema } from './sistema/assembla';
+import { assembla, type Istante, type Sistema } from './sistema/assembla';
 import { risolviIstante } from './solutore/istantaneo';
 import type { Avviso, ForzaCalcolata, Soluzione, StatoCorpoCalcolato, TipoForza } from './soluzione';
 
@@ -15,8 +15,9 @@ function pulisci(v: Vec2, scala: number): Vec2 {
   return { x: z(v.x), y: z(v.y) };
 }
 
-export function risolvi(scena: Scena): Soluzione {
-  const sis = assembla(scena);
+/** `istante`: during a simulation, the time and the velocity of the movable wedges. */
+export function risolvi(scena: Scena, istante?: Istante): Soluzione {
+  const sis = assembla(scena, istante);
   const avvisi: Avviso[] = sis.problemi.map((p) => ({ tipo: p.tipo, oggetti: p.oggetti }));
   const bloccante = sis.problemi.some(
     (p) => p.tipo === 'fune_troppo_corta' || p.tipo === 'geometria_impossibile',

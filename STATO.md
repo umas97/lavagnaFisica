@@ -10,7 +10,7 @@ Diario della Lavagna di Fisica: fasi, decisioni, test, misure. La specifica è
 | 0 — Impalcatura           | **chiusa** (2026-12-01) | collaudo dell'insegnante superato |
 | 1 — Lavagna infinita      | **da collaudare**       | controlli e test verdi, misure ok |
 | 2 — Solutore esatto       | **da collaudare**       | test verdi; colori approvati      |
-| 3 — Simulazione nel tempo | da fare                 |                                   |
+| 3 — Simulazione nel tempo | **in corso**            | motore e test fatti; manca la UI  |
 | 4 — Corpo rigido          | da fare                 |                                   |
 | 5 — Esercizi              | da fare                 |                                   |
 | 6 — Campi                 | da fare                 |                                   |
@@ -246,6 +246,10 @@ Numerate; quelle della specifica (§4, «Decisioni prese») non si ripetono qui.
 | 45 — ogni esempio si apre senza errori           | `tests/e2e/fisica.spec.ts` (anticipato dalla Fase 3)                                                                        | ✅    |
 | 31 — file della versione 1 (cuneo, piano fisso)  | `tests/unit/documento-file.test.ts`, `tests/fixtures/v1-*.lavagna`                                                          | ✅    |
 | 45 — i corpi appoggiati seguono                  | `tests/unit/trasporta.test.ts`; `tests/e2e/fisica.spec.ts`                                                                  | ✅    |
+| 18.1.10–13 — molla, pendolo, proiettile, urti    | `tests/unit/fisica/simulazione.test.ts`                                                                                     | ✅    |
+| 25–28 — determinismo, fps, deriva, tunnel        | `tests/unit/fisica/simulazione.test.ts`                                                                                     | ✅    |
+| eventi nel tempo (decisioni 49–53)               | `tests/unit/fisica/simulazione-eventi.test.ts`                                                                              | ✅    |
+| 31 — file della versione 2                       | `tests/unit/documento-file.test.ts`, `tests/fixtures/v2-atwood.lavagna`                                                     | ✅    |
 | 46 — agganci alle superfici, calamita            | `tests/unit/agganci-superfici.test.ts`; `tests/e2e/fisica.spec.ts`                                                          | ✅    |
 | 48 — ispettore chiuso sul telefono               | `tests/e2e/lavagna.spec.ts`                                                                                                 | ✅    |
 | decisioni 36–42                                  | `equazioni`, `documento-file`, `oggetti-lavagna`, `altezza-ispettore` (unit); `lavagna.spec`, `fisica.spec` (e2e)           | ✅    |
@@ -274,6 +278,7 @@ Macchina: PC di sviluppo del §3.1.
 | 2026-12-01 | Test (Fase 2)                  | 141 unitari; 66 e2e (22 × Chromium, Firefox, WebKit) + 3 misure      |
 | 2026-12-01 | Test (domande chiuse)          | 155 unitari; 78 e2e (26 × Chromium, Firefox, WebKit) + 3 misure      |
 | 2026-12-02 | Test (calamita, ispettore)     | 174 unitari; 87 e2e (29 × Chromium, Firefox, WebKit) + 3 misure      |
+| 2026-12-02 | Passo della simulazione        | ~0,1 ms per un pendolo o un blocco sul piano (16 passi = 1,7 ms)     |
 
 35. **Domande della Fase 1 e 2 chiuse** con l'insegnante (2026-12-01):
     - **Valori predefiniti** degli oggetti e dei collegamenti confermati (`src/stato/nuoviOggetti.ts`),
@@ -347,6 +352,37 @@ Macchina: PC di sviluppo del §3.1.
     chiudi); i dettagli si aprono col pulsante o trascinando il bordo, all'altezza ricordata
     (decisione 39). Sul computer l'ispettore resta una colonna sempre aperta.
 
+49. **Restituzione elastica di default** (insegnante, 2026-12-02): e = 1 per la scena, modificabile
+    per la scena e per una coppia di oggetti (`parametri.restituzione`, `coppie[].restituzione`).
+    Sotto 1 mm/s di avvicinamento un contatto non rimbalza: si ferma (§7.5).
+50. **Fune che si tende: strattone anelastico** (insegnante, 2026-12-02): quando una fune allentata
+    torna tesa, la velocità relativa lungo la fune si annulla di colpo; l'energia persa va nella
+    dissipata.
+51. **Forze a gradini** (insegnante, 2026-12-02; punto aperto del §22): una forza applicata può
+    agire solo da `da` a `a` secondi (`intervallo`, `a` nullo = fino alla fine). Il passo si spezza
+    esattamente agli istanti di accensione e spegnimento, così l'impulso F·Δt è esatto. Niente rampe.
+52. **Schema versione 3**: `parametri.restituzione` (1), `parametri.mezzo` (`nessuno`, `lineare`
+    −b·v, `quadratica` −c·|v|·v, un coefficiente per tutta la scena), `coppie[].restituzione` e
+    `forza.intervallo` facoltativi. La migrazione 2 → 3 aggiunge restituzione 1 e nessun mezzo.
+53. **Integratore** (§7.4, `src/fisica/simulazione/`): Velocity Verlet con le accelerazioni del
+    solutore esatto, passo fisso 1 ms; poi proiezione dei vincoli in posizione e velocità (la
+    correzione più piccola nella metrica delle masse). Un evento è un cambio dell'insieme dei
+    vincoli (contatto che inizia o finisce, fune che si allenta o si tende, fermo ↔ scivola): se un
+    passo finisce con un insieme diverso, l'istante si trova per bisezione (precisione 1e-9 del
+    passo) e il passo si spezza lì; fino all'evento vale l'insieme di partenza. Un corpo non si
+    sposta più di ¼ della sua dimensione per sotto-passo (niente tunnel). Gli urti si risolvono con
+    lo stesso solutore, sulle velocità: un contatto alla volta, nell'ordine delle chiavi (culla di
+    Newton), con l'attrito che limita l'impulso tangenziale. Un contatto che si sta già staccando
+    non spinge e una fune che si sta allentando non tira (vale anche in statica con le velocità
+    iniziali).
+54. **Scia accesa all'avvio, senza stroboscopia** (insegnante, 2026-12-02): i punti a intervalli
+    regolari si accendono dalla barra.
+55. **Energia** (§8.1): cinetica, potenziale gravitazionale dalla quota zero, elastica; la dissipata
+    somma attrito dinamico e resistenza del mezzo (potenza integrata col trapezio, esatta per le
+    forze costanti) e l'energia persa negli urti e negli strattoni; il lavoro delle forze applicate
+    a parte. K + U + dissipata − lavoro resta costante (test entro 1e-6).
+
 ## Domande aperte per l'insegnante
 
-Nessuna per le Fasi 0–2.
+- **Resistenza del mezzo**: simbolo e colore della freccia. Provvisori: F_r con il colore
+  dell'attrito (`src/lavagna/etichette.ts`, `src/lavagna/colori.ts`).

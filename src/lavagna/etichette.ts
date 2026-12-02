@@ -18,6 +18,7 @@ const SIMBOLI: Record<TipoForza, Etichetta> = {
   elastica: { simbolo: 'F', pedice: 'el' },
   applicata: { simbolo: 'F', pedice: '' },
   reazione: { simbolo: 'R', pedice: '' },
+  resistenza: { simbolo: 'F', pedice: 'r' },
 };
 
 const unisci = (...parti: string[]) => parti.filter(Boolean).join(',');

@@ -12,6 +12,7 @@ export const TIPI_FORZA = [
   'elastica',
   'applicata',
   'reazione',
+  'resistenza',
 ] as const;
 export type TipoForza = (typeof TIPI_FORZA)[number];
 

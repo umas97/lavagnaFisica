@@ -66,7 +66,10 @@ export interface Fune {
   lunghezza: number;
 }
 
-/** Applied force on a body (SPEC §6.4): constant modulus and direction. */
+/**
+ * Applied force on a body (SPEC §6.4): constant modulus and direction, acting always or only in a
+ * time window (a step force, STATO.md decision 51).
+ */
 export interface ForzaApplicata {
   tipo: 'forza';
   id: string;
@@ -76,6 +79,14 @@ export interface ForzaApplicata {
   modulo: number;
   /** Direction, radians counter-clockwise from +x. */
   angolo: number;
+  /** Acts from `da` to `a` seconds of simulated time (`a` null: until the end); absent: always. */
+  intervallo?: { da: number; a: number | null };
+}
+
+/** Whether an applied force acts at time t (statics, outside a simulation, is t = 0). */
+export function forzaAttiva(f: ForzaApplicata, t: number): boolean {
+  if (!f.intervallo) return true;
+  return t >= f.intervallo.da && (f.intervallo.a === null || t < f.intervallo.a);
 }
 
 export type Collegamento = Molla | AstaRigida | Carrucola | Fune | ForzaApplicata;

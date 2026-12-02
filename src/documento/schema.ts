@@ -4,7 +4,7 @@
 import * as v from 'valibot';
 import { COLORI_ANNOTAZIONE } from '../fisica/modello/annotazioni';
 import { DISTRIBUZIONI } from '../fisica/modello/corpi';
-import { riferimenti, SCALE, type Scena } from '../fisica/modello/scena';
+import { riferimenti, SCALE, TIPI_MEZZO, type Scena } from '../fisica/modello/scena';
 import type { Vec2 } from '../fisica/modello/vettore';
 import { FORMATO, type Documento } from './tipi';
 
@@ -168,6 +168,12 @@ const SchemaForza = v.object({
   corpo: id,
   modulo: nonNegativo,
   angolo: finito,
+  intervallo: v.exactOptional(
+    v.pipe(
+      v.object({ da: nonNegativo, a: v.nullable(nonNegativo) }),
+      v.check((i) => i.a === null || i.a > i.da, 'empty time window'),
+    ),
+  ),
 });
 
 // --- Scene ---
@@ -193,6 +199,8 @@ export const SchemaOggetto = v.variant('tipo', [
   SchemaFreccia,
 ]);
 
+const restituzione = v.pipe(v.number(), v.minValue(0), v.maxValue(1));
+
 const PROGRESSIVO = /^o(\d+)$/;
 
 export const SchemaScena = v.pipe(
@@ -203,9 +211,20 @@ export const SchemaScena = v.pipe(
       g: nonNegativo,
       quotaZeroPotenziale: finito,
       assiPiano: v.picklist(['giu', 'su']),
+      restituzione,
+      mezzo: v.object({ tipo: v.picklist(TIPI_MEZZO), coefficiente: nonNegativo }),
     }),
     prossimoId: v.pipe(v.number(), v.integer(), v.minValue(1)),
-    coppie: v.exactOptional(v.array(v.object({ a: id, b: id, materiale: SchemaMateriale }))),
+    coppie: v.exactOptional(
+      v.array(
+        v.object({
+          a: id,
+          b: id,
+          materiale: SchemaMateriale,
+          restituzione: v.exactOptional(restituzione),
+        }),
+      ),
+    ),
   }),
   v.check((s) => new Set(s.oggetti.map((o) => o.id)).size === s.oggetti.length, 'duplicate ids'),
   // links, forces and friction pairs refer to objects that exist
